@@ -1,0 +1,22 @@
+# 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+# Your personal data: portfolio, watchlist, limits, trade log, audit log, caches
+trader/
+# Python
+__pycache__/
+*.pyc
+.venv/
+# Local tool caches (contain absolute paths of this computer)
+.code-review-graph/
+.claude/
+# Node (only used by the optional end-to-end test)
+node_modules/
+package-lock.json
+tests/package.json
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+tests/

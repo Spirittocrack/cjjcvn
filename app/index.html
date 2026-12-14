@@ -1,0 +1,731 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>India Trader Dashboard</title>
+<link rel="icon" href="/favicon.ico" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f4f4f2; --surface:#fcfcfb; --surface-2:#f0efec; --line:#e2e1dc; --line-2:#cfcec8;
+  --text:#0b0b0b; --text-2:#52514e; --muted:#7a7974;
+  --accent:#2a78d6; --accent-ink:#ffffff; --accent-soft:#e6f0fc;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a;
+  --good:#0ca30c; --good-ink:#006300; --warn:#fab219; --warn-ink:#8a5a00; --bad:#d03b3b; --bad-ink:#a32323;
+  --good-soft:#e7f6e7; --warn-soft:#fdf3dc; --bad-soft:#fbe9e9;
+  --band-outer:#cde2fb; --band-inner:#86b6ef; --median:#1c5cab;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 1px 8px rgba(0,0,0,.04);
+  --r:12px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111110; --surface:#1a1a19; --surface-2:#232321; --line:#2e2e2b; --line-2:#3c3c38;
+  --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e86;
+  --accent:#3987e5; --accent-ink:#ffffff; --accent-soft:#1b2a3d;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --good:#0ca30c; --good-ink:#5fd35f; --warn:#fab219; --warn-ink:#fab219; --bad:#e66767; --bad-ink:#f08a8a;
+  --good-soft:#15291a; --warn-soft:#2e2615; --bad-soft:#331b1b;
+  --band-outer:#184f95; --band-inner:#256abf; --median:#9ec5f4;
+  --shadow:none; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#111110; --surface:#1a1a19; --surface-2:#232321; --line:#2e2e2b; --line-2:#3c3c38;
+  --text:#f0efec; --text-2:#c3c2b7; --muted:#8f8e86;
+  --accent:#3987e5; --accent-ink:#ffffff; --accent-soft:#1b2a3d;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70;
+  --good:#0ca30c; --good-ink:#5fd35f; --warn:#fab219; --warn-ink:#fab219; --bad:#e66767; --bad-ink:#f08a8a;
+  --good-soft:#15291a; --warn-soft:#2e2615; --bad-soft:#331b1b;
+  --band-outer:#184f95; --band-inner:#256abf; --median:#9ec5f4;
+  --shadow:none; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.num,td.n,.tile .v{font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+/* layout */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.app>div{min-width:0}
+td.acts{white-space:nowrap}
+nav.side{background:var(--surface);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{font-weight:700;font-size:17px;padding:4px 10px 2px}
+.brand-sub{color:var(--muted);font-size:12px;padding:0 10px 14px}
+.navgroup{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:14px 10px 6px}
+nav.side button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--text-2)}
+nav.side button:hover{background:var(--surface-2);color:var(--text)}
+nav.side button.on{background:var(--accent-soft);color:var(--text);font-weight:600}
+nav.side svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge{margin-left:auto;font-size:11px;background:var(--bad);color:#fff;border-radius:10px;padding:0 7px;line-height:18px}
+main{padding:22px 28px 60px;min-width:0;max-width:1240px}
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+header.top h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+header.top .sub{color:var(--muted);font-size:13px}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--text-2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.g{background:var(--good)} .dot.r{background:var(--bad)} .dot.y{background:var(--warn)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:16px;min-width:0}
+.card h2{font-size:16px;margin:0 0 4px;font-weight:650}
+.card .hint{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:repeat(3,minmax(0,1fr))} .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-size:24px;font-weight:650;letter-spacing:-.01em;margin-top:2px}
+.tile .d{font-size:13px;color:var(--text-2)}
+.up{color:var(--good-ink)} .down{color:var(--bad-ink)}
+/* controls */
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--text-2);min-width:0}
+label.f.grow{flex:1;min-width:160px}
+input[type=text],input[type=number],input[type=email],input[type=password],input[type=date],input[type=time],select,textarea{background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;min-height:38px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input.sm{width:110px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line-2);background:var(--surface);border-radius:8px;padding:8px 14px;min-height:38px;cursor:pointer;font-weight:550;white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--bad-ink);border-color:var(--bad)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.sm{min-height:30px;padding:4px 10px;font-size:13px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:7px 12px;cursor:pointer;color:var(--text-2);border-right:1px solid var(--line-2)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent-soft);color:var(--text);font-weight:600}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px}
+.toggle input{width:18px;height:18px;accent-color:var(--accent)}
+/* tables */
+.tw{overflow-x:auto;margin:0 -2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th.n,td.n{text-align:right}
+tbody tr:hover td{background:var(--surface-2)}
+.sym{font-weight:650}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;font-size:12px;background:var(--surface-2);color:var(--text-2);border:1px solid var(--line);margin:1px 3px 1px 0;white-space:nowrap}
+.chip.x{padding-right:4px}
+.chip.x button{border:0;background:none;cursor:pointer;color:var(--muted);padding:0 2px;font-size:14px;line-height:1}
+.status{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;padding:3px 9px;border-radius:6px}
+.status.ok{background:var(--good-soft);color:var(--good-ink)}
+.status.no{background:var(--bad-soft);color:var(--bad-ink)}
+.status.wait{background:var(--warn-soft);color:var(--warn-ink)}
+.status.neutral{background:var(--surface-2);color:var(--text-2)}
+.msg{border-radius:10px;padding:10px 14px;font-size:14px;margin:10px 0;border:1px solid}
+.msg.err{background:var(--bad-soft);border-color:var(--bad);color:var(--text)}
+.msg.ok{background:var(--good-soft);border-color:var(--good);color:var(--text)}
+.msg.info{background:var(--surface-2);border-color:var(--line);color:var(--text-2)}
+.msg.warn{background:var(--warn-soft);border-color:var(--warn);color:var(--text)}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;font-size:14px}
+.muted{color:var(--muted)} .small{font-size:13px} .tiny{font-size:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px}
+hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
+/* steps */
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--text-2);cursor:pointer}
+.step b{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;background:var(--surface-2);color:var(--text-2)}
+.step.done b{background:var(--good);color:#fff}
+.step.on{border-color:var(--accent);color:var(--text);font-weight:600}
+.step.on b{background:var(--accent);color:#fff}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-variant-numeric:tabular-nums}
+/* checklist */
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check .ic{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.check .ic.ok{background:var(--good)} .check .ic.no{background:var(--warn);color:#3a2a00} .check .ic.opt{background:var(--line-2);color:var(--text-2)}
+.check .t{font-weight:600;font-size:14px} .check .d{font-size:13px;color:var(--text-2)}
+.lvl{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-left:6px;font-weight:500}
+/* chart */
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .axis text{fill:var(--muted);font-size:11px}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;font-size:12.5px;box-shadow:0 4px 18px rgba(0,0,0,.12);min-width:150px;z-index:5;display:none}
+.tip .h{font-weight:650;margin-bottom:3px}
+.tip .r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--text-2);margin:8px 0 2px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.oddsbar{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px;background:var(--surface)}
+.oddsbar div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:650;color:#fff;min-width:0;white-space:nowrap;overflow:hidden}
+.debate{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.side-bull{border-top:3px solid var(--good)} .side-bear{border-top:3px solid var(--bad)}
+.pt{padding:10px 0;border-bottom:1px solid var(--line)} .pt:last-child{border-bottom:0}
+.pt .p{font-weight:600} .pt .e{font-size:13px;color:var(--text-2);margin-top:2px}
+.news-item{padding:12px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:86px 1fr;gap:12px}
+.news-item:last-child{border-bottom:0}
+.news-item .when{font-size:12px;color:var(--muted)}
+.news-item a.t{font-weight:600;text-decoration:none;color:var(--text)}
+.news-item a.t:hover{text-decoration:underline}
+.ticket{border:1px solid var(--line-2);border-radius:10px;padding:14px;margin-bottom:12px}
+details summary{cursor:pointer;color:var(--text-2);font-size:13px}
+.toast{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:50;max-width:380px}
+.toast div{background:var(--text);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast div.e{background:var(--bad);color:#fff}
+.mobile-nav{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.disclaimer{font-size:12px;color:var(--muted);margin-top:24px;line-height:1.5}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  html,body{overflow-x:hidden}
+  .card{padding:14px}
+  .seg{flex-wrap:wrap}
+  nav.side{display:none}
+  .mobile-nav{display:block;position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 16px}
+  .mobile-nav select{width:100%}
+  main{padding:16px 16px 60px}
+  .g2,.g3,.g4,.debate{grid-template-columns:1fr}
+  .news-item{grid-template-columns:1fr;gap:2px}
+  .hide-m{display:none}
+  td.acts{white-space:normal;text-align:left}
+  header.top .pill{font-size:12px}
+}
+
+.src{font-size:11.5px;color:var(--muted);margin-top:6px}
+.src a{color:var(--muted)}
+.cap{font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);color:var(--text-2);background:var(--surface-2);text-transform:capitalize}
+.score{display:inline-grid;place-items:center;width:38px;height:24px;border-radius:6px;font-weight:700;font-size:13px;color:#fff}
+.lock{border-left:4px solid var(--warn)}
+.rule{display:flex;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px dashed var(--line)}
+.rule:last-child{border-bottom:0}
+.rule b{width:18px;flex:none;text-align:center}
+.bar{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%}
+.sbox{position:relative;min-width:240px}
+.sbox input{text-transform:uppercase}
+.sug{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:30;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.14);max-height:340px;overflow:auto;min-width:300px}
+.sug button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px 10px;cursor:pointer;font-size:13.5px}
+.sug button:hover,.sug button.on{background:var(--surface-2)}
+.sug .exs{margin-left:auto;display:flex;gap:4px}
+.ex{font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:5px;border:1px solid var(--line-2);color:var(--text-2);background:var(--surface-2);margin-right:3px}
+.ex-BSE{border-color:var(--s2);color:var(--text)} .ex-NSE{border-color:var(--s1);color:var(--text)}
+.trayi{display:flex;gap:8px;align-items:center;font-size:12.5px;padding:4px 10px;color:var(--text-2)}
+.yrs{display:flex;flex-direction:column;gap:3px}
+.yr{display:grid;grid-template-columns:48px 1fr 64px 76px;gap:8px;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.yr .yb{position:relative;height:16px}
+.yr .yb .mid{position:absolute;left:50%;top:-2px;bottom:-2px;border-left:1px solid var(--line-2)}
+.yr .yb i{position:absolute;top:2px;height:12px;border-radius:3px}
+.yr .yb b{position:absolute;top:-1px;font-size:11px;color:var(--text);line-height:16px}
+.yr .v{text-align:right;font-weight:600} .yr .nv{font-size:11.5px}
+.dec{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.dec>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.dec .a{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.dec .t{font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="nav"></nav>
+  <div>
+    <div class="mobile-nav"><select id="mnav" aria-label="Go to page"></select></div>
+    <main id="main"></main>
+  </div>
+</div>
+<div class="toast" id="toast" aria-live="polite"></div>
+<script>
+"use strict";
+// $() never returns null: if the page changed while a request was loading, writes go to a detached
+// element instead of throwing "Cannot set properties of null". Use has() to test for presence.
+const $=(s,el=document)=>el.querySelector(s)||document.createElement("div"), has=(s,el=document)=>!!el.querySelector(s), $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=(v,d=2)=>v==null||isNaN(v)?"—":(v<0?"-":"")+"₹"+Math.abs(+v).toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const cr=v=>v==null||isNaN(v)?"—":(v<0?"-":"")+"₹"+Math.abs(+v).toLocaleString("en-IN",{maximumFractionDigits:0})+" Cr";
+const big=v=>{ if(v==null) return "—"; const a=Math.abs(v); if(a>=1e7) return cr(v/1e7); if(a>=1e5) return (v<0?"-":"")+"₹"+(a/1e5).toFixed(2)+" L"; return inr(v,0); };
+const pct=(v,d=1,s=true)=>v==null||isNaN(v)?"—":(s&&v>0?"+":"")+(+v).toFixed(d)+"%";
+const cls=v=>v>0?"up":v<0?"down":"";
+const arrow=v=>v>0?"▲":v<0?"▼":"";
+const n0=v=>v==null?"—":(+v).toLocaleString("en-IN",{maximumFractionDigits:2});
+const safeUrl=u=>/^https:\/\//.test(u||"")?u:"#";
+const srcLine=(...ss)=>{ const L=ss.flat().filter(x=>x&&x.url); return L.length?`<div class="src">Source: ${L.map(s=>`<a href="${esc(safeUrl(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>${s.fetched_at?" · "+esc(s.fetched_at):""}`).join(" · ")}</div>`:""; };
+const box=(k,h)=>`<div class="msg ${k}">${h}</div>`, errBox=e=>box("err",esc(e.message||e));
+const scoreColor=s=>s==null?"var(--line-2)":s>=70?"var(--good)":s>=55?"#5a9e2f":s>=40?"var(--warn)":"var(--bad)";
+const scoreChip=s=>`<span class="score" style="background:${scoreColor(s)}">${s??"?"}</span>`;
+async function api(name,body={}){ const r=await fetch("/api/"+name,{method:"POST",headers:{"Content-Type":"application/json","X-Dashboard":"1"},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({ok:false,error:"The dashboard server did not answer. Is it still running?"})); if(!j.ok) throw new Error(j.error||"Something went wrong"); return j.data; }
+function toast(t,e=false){ const d=document.createElement("div"); if(e) d.className="e"; d.textContent=t; $("#toast").appendChild(d); setTimeout(()=>d.remove(),e?7000:3500); }
+async function busy(btn,fn){ const o=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spin"></span> '+esc(btn.dataset.busy||"Working…"); try{ return await fn(); } catch(e){ toast(e.message,true); throw e; } finally{ btn.disabled=false; btn.innerHTML=o; } }
+function modal(html){ const d=document.createElement("dialog"); d.style.cssText="border:1px solid var(--line-2);border-radius:14px;padding:0;background:var(--surface);color:var(--text);max-width:820px;width:calc(100% - 32px)"; d.innerHTML=`<div style="padding:20px">${html}</div>`; document.body.appendChild(d); d.showModal(); d.addEventListener("close",()=>d.remove()); return d; }
+
+const S={state:null,page:"market",cache:{}};
+try{ S.page=localStorage.getItem("ind.page")||"market"; }catch(e){}
+if(location.hash.length>1) S.page=location.hash.slice(1);
+const I={
+ market:'<path d="M3 17l5-5 4 3 8-9"/><path d="M14 6h6v6"/>', home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+ stock:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', ideas:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>',
+ players:'<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/>',
+ ipo:'<path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/>', news:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',
+ mf:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/>', sim:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+ day:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', debate:'<path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/>',
+ watch:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ list:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8L7 17M17 7l2.8-2.8"/>'};
+const PAGES=[
+ {group:"Overview"},
+ {id:"market",label:"Market Today",icon:"market",title:"Market Today",sub:"Nifty and Sensex, sectors, breadth, valuation, FII/DII, global cues, movers and news"},
+ {id:"home",label:"My Portfolio",icon:"home",title:"My Portfolio",sub:"Holdings with Buy / Hold / Sell signals and the reasons behind them"},
+ {id:"watch",label:"Watchlist",icon:"watch",title:"Watchlist",sub:"The NSE and BSE stocks you follow"},
+ {id:"all",label:"All Stocks",icon:"list",title:"All Stocks",sub:"The live list of every stock on NSE and BSE"},
+ {group:"Long term"},
+ {id:"ideas",label:"Ideas by Size",icon:"ideas",title:"Ideas by Size",sub:"Large, mid and small caps ranked by transparent rules"},
+ {id:"stock",label:"Stock Analysis",icon:"stock",title:"Stock Analysis",sub:"Fundamentals, shareholding, deals, news and levels for one stock"},
+ {id:"debate",label:"Bull vs Bear",icon:"debate",title:"Bull vs Bear",sub:"Both sides, built only from fetched facts, each with its link"},
+ {id:"mf",label:"Mutual Funds",icon:"mf",title:"Mutual Funds",sub:"NAV returns, worst falls and review signals (AMFI data)"},
+ {id:"sim",label:"Time Machine",icon:"sim",title:"Time Machine",sub:"If I had bought this stock, what would my money be worth today?"},
+ {group:"Who is buying"},
+ {id:"players",label:"Big Players",icon:"players",title:"Big Players",sub:"FIIs, DIIs, promoters, bulk & block deals"},
+ {id:"ipo",label:"IPOs",icon:"ipo",title:"IPOs",sub:"Open, upcoming and recently listed issues on NSE"},
+ {id:"news",label:"News",icon:"news",title:"News",sub:"Headlines and NSE filings for your stocks"},
+ {group:"Day trading"},
+ {id:"day",label:"Day Trade",icon:"day",title:"Day Trade",sub:"Opening-range breakouts → plan → size → risk check → order ticket"},
+ {group:"Setup"},
+ {id:"settings",label:"Settings",icon:"gear",title:"Settings",sub:"Your limits, Kite connection and the portfolio lock"}];
+function renderNav(){
+  $("#nav").innerHTML=`<div class="brand">India Trader 🇮🇳</div><div class="brand-sub">NSE · BSE · MF · runs on this computer</div>`+PAGES.map(p=>p.group?`<div class="navgroup">${p.group}</div>`:`<button data-p="${p.id}" class="${S.page===p.id?"on":""}"><svg viewBox="0 0 24 24">${I[p.icon]}</svg>${p.label}</button>`).join("")+`<div id="tray"></div>`;
+  $$("#nav button").forEach(b=>b.onclick=()=>go(b.dataset.p));
+  $("#mnav").innerHTML=PAGES.filter(p=>p.id).map(p=>`<option value="${p.id}" ${S.page===p.id?"selected":""}>${p.label}</option>`).join("");
+  $("#mnav").onchange=e=>go(e.target.value);
+  drawTray();
+}
+function go(p,opts){ if(!PAGES.some(x=>x.id===p)) p="market"; S.page=p; Object.assign(S,opts||{}); try{localStorage.setItem("ind.page",p); history.replaceState(null,"","#"+p);}catch(e){} renderNav(); render(); scrollTo(0,0); }
+function header(){ const p=PAGES.find(x=>x.id===S.page), c=S.state?.clock, cfg=S.state?.config||{};
+  const mk=c?`<span class="pill"><span class="dot ${c.open?"g":c.pre_open?"y":"r"}"></span>NSE ${c.open?"open":c.pre_open?"pre-open":"closed"} · ${esc(c.hm)} IST${c.holiday?" · "+esc(c.holiday):""}${!c.open&&c.next_open?" · opens "+esc(c.next_open):""}</span>`:"";
+  const lk=`<span class="pill" title="Changes to your saved holdings"><span class="dot ${cfg.portfolio_edits_allowed?"y":"g"}"></span>Portfolio ${cfg.portfolio_edits_allowed?"edits allowed":"locked"}</span>`;
+  return `<header class="top"><div><h1>${p.title}</h1><div class="sub">${p.sub}</div></div><div class="spacer"></div>${mk}${lk}<span class="pill"><span class="dot g"></span>No orders are ever placed</span></header>`; }
+function render(){ $("#main").innerHTML=header()+`<div id="page"></div><p class="disclaimer">Education and tooling, not investment advice. Not SEBI-registered research. Every number links to the page it came from: check it there before acting. Rule scores are mechanical checklists, not predictions. NSE website data can be delayed; Yahoo bars are delayed ~15 min.</p>`; (V[S.page]||V.market)($("#page")); }
+const V={};
+/* ---------------- background jobs: slow pages keep running when you switch pages */
+const JOBS={};   // id -> {name, body, label, state, cb[]}
+async function runJob(name,body,onDone,onProgress){
+  const j=await api("job",{start:name,body});
+  JOBS[j.id]=Object.assign(JOBS[j.id]||{cb:[]},{id:j.id,name,body,label:j.label,state:j.state});
+  if(onDone) JOBS[j.id].cb.push({onDone,onProgress});
+  pollJob(j.id); drawTray(); return j.id;
+}
+async function pollJob(id){
+  const J=JOBS[id]; if(!J||J.polling) return; J.polling=true;
+  while(true){
+    let v; try{ v=await api("job",{id}); }catch(e){ J.state="error"; J.error=e.message; break; }
+    Object.assign(J,{state:v.state,done:v.done,total:v.total,what:v.what,seconds:v.seconds,label:v.label});
+    J.cb.forEach(c=>c.onProgress&&c.onProgress(v));
+    if(v.state!=="running"){ J.result=v.result; J.error=v.error; break; }
+    drawTray(); await new Promise(r=>setTimeout(r,v.seconds<5?700:1500));
+  }
+  J.polling=false; drawTray();
+  const cbs=J.cb; J.cb=[];
+  if(cbs.length){ cbs.forEach(c=>c.onDone(J.error?{error:J.error}:{result:J.result})); }
+  else if(!J.silent) toast(J.state==="done"?`${J.label}: ready. Open its page to see it.`:`${J.label}: ${J.error}`, J.state!=="done");
+}
+// Re-attach a page to a job that is still running (or just finished) for the same request.
+function jobFor(name,body){ const k=JSON.stringify(body); return Object.values(JOBS).find(j=>j.name===name&&JSON.stringify(j.body)===k&&j.state!=="error"); }
+function progressHTML(v,what){ const p=v&&v.total?Math.round(v.done/v.total*100):null; return `<div class="card"><div class="row" style="align-items:center"><span class="spin"></span><b>${esc(what||"Working")}</b><span class="muted small">${v&&v.total?`${v.done} of ${v.total}${v.what?" · "+esc(v.what):""}`:esc(v?.what||"")}${v?.seconds?" · "+Math.round(v.seconds)+" s":""}</span></div>${p!=null?`<div class="bar" style="margin-top:10px"><i style="width:${p}%;background:var(--accent)"></i></div>`:""}<p class="tiny muted" style="margin:8px 0 0">Runs in the background: you can switch pages, it keeps going and tells you when it's ready.</p></div>`; }
+/* Run a slow page call as a job and render into `sel`; survives page switches via S.cache[cacheKey]. */
+function jobInto(name,body,sel,cacheKey,render,what,after){
+  const paint=h=>{ S.cache[cacheKey]=h; if(S.cache[cacheKey+"#"]===tok && has(sel)){ $(sel).innerHTML=h; after&&after(); } };
+  const tok=(S.cache[cacheKey+"#"]||0)+1; S.cache[cacheKey+"#"]=tok;
+  S.cache[cacheKey]=progressHTML(null,what); if(has(sel)) $(sel).innerHTML=S.cache[cacheKey];
+  runJob(name,body,r=>{ if(S.cache[cacheKey+"#"]!==tok) return; let h; try{ h=r.error?errBox(r.error):render(r.result); }catch(e){ h=errBox(e); console.error(e); } paint(h); },
+    v=>{ if(S.cache[cacheKey+"#"]!==tok) return; S.cache[cacheKey]=progressHTML(v,what); if(has(sel)) $(sel).innerHTML=S.cache[cacheKey]; }).catch(e=>paint(errBox(e)));
+}
+function drawTray(){ const L=Object.values(JOBS).filter(j=>j.state==="running"); const el=document.getElementById("tray"); if(!el) return;
+  el.innerHTML=L.length?`<div class="navgroup">Running in background</div>${L.map(j=>`<div class="trayi"><span class="spin"></span><span>${esc(j.label)}${j.total?` <span class="muted">${j.done}/${j.total}</span>`:""}</span></div>`).join("")}`:""; }
+
+/* ---------------- line chart (SVG, crosshair + tooltip, direct end labels, legend) */
+function lineChart(el,{dates,series,fmt=inr,height=300,log=false,yLabel=""}){
+  if(!el||!dates?.length) return;
+  const W=Math.max(320,el.clientWidth||760),H=height,ml=64,mr=96,mt=12,mb=28,iw=W-ml-mr,ih=H-mt-mb;
+  const vals=series.flatMap(s=>s.values.filter(v=>v!=null&&v>0||(!log&&v!=null)));
+  let lo=Math.min(...vals),hi=Math.max(...vals); if(lo===hi){lo*=.95;hi*=1.05;}
+  const tf=v=>log?Math.log(v):v, y0=tf(lo), y1=tf(hi);
+  const X=i=>ml+i/(dates.length-1||1)*iw, Y=v=>mt+ih-(tf(v)-y0)/(y1-y0||1)*ih;
+  const ticks=[]; if(log){ const step=Math.pow(10,Math.floor(Math.log10(hi/lo>20?hi:hi-lo))); let t=Math.pow(10,Math.floor(Math.log10(lo))); while(t<=hi*1.01){ [1,2,5].forEach(m=>{const v=t*m; if(v>=lo&&v<=hi) ticks.push(v);}); t*=10; } } else { const raw=(hi-lo)/4, mag=Math.pow(10,Math.floor(Math.log10(raw))), st=[1,2,2.5,5,10].map(m=>m*mag).find(x=>raw<=x); for(let v=Math.ceil(lo/st)*st; v<=hi; v+=st) ticks.push(v); }
+  const yt=ticks.length>7?ticks.filter((_,i)=>i%2===0):ticks;
+  const nx=Math.min(6,dates.length), xt=[...Array(nx)].map((_,k)=>Math.round(k*(dates.length-1)/(nx-1||1)));
+  const span=(new Date(dates[dates.length-1])-new Date(dates[0]))/864e5, dfmt=d=>{ const t=new Date(d); return span>500?t.toLocaleDateString("en-IN",{month:"short",year:"numeric"}):t.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"2-digit"}); };
+  const path=v=>{ let d="",pen=false; v.forEach((x,i)=>{ if(x==null||(log&&x<=0)){pen=false;return;} d+=(pen?"L":"M")+X(i).toFixed(1)+","+Y(x).toFixed(1); pen=true; }); return d; };
+  // end labels: nudge apart so they never overlap
+  const ends=series.map((s,k)=>{ let i=s.values.length-1; while(i>0&&s.values[i]==null) i--; return {k,y:Y(s.values[i]),v:s.values[i],name:s.name}; }).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<26) ends[i].y=ends[i-1].y+26;
+  el.innerHTML=`<div class="legend">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}${log?'<span class="muted">· log scale: equal heights = equal % moves</span>':""}</div>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(s=>s.name).join(", "))} over time">
+   <g class="grid">${yt.map(v=>`<line x1="${ml}" x2="${ml+iw}" y1="${Y(v)}" y2="${Y(v)}"/>`).join("")}</g>
+   <g class="axis">${yt.map(v=>`<text x="${ml-8}" y="${Y(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`).join("")}${xt.map(i=>`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(dfmt(dates[i]))}</text>`).join("")}</g>
+   ${series.map(s=>`<path d="${path(s.values)}" fill="none" stroke="${s.color}" stroke-width="${s.width||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:""} stroke-linejoin="round" stroke-linecap="round"/>`).join("")}
+   ${ends.map(e=>`<g><circle cx="${ml+iw}" cy="${Y(e.v)}" r="4" fill="${series[e.k].color}" stroke="var(--surface)" stroke-width="2"/><text x="${ml+iw+8}" y="${e.y+1}" font-size="12" font-weight="600" fill="var(--text)">${esc(fmt(e.v))}</text><text x="${ml+iw+8}" y="${e.y+14}" font-size="11" fill="var(--muted)">${esc(e.name)}</text></g>`).join("")}
+   <line class="xh" x1="0" x2="0" y1="${mt}" y2="${mt+ih}" stroke="var(--line-2)" stroke-width="1" style="display:none"/>
+   <g class="dots"></g><rect x="${ml}" y="${mt}" width="${iw}" height="${ih}" fill="transparent" class="hit"/></svg><div class="tip"></div>`;
+  const svg=$("svg",el), tip=$(".tip",el), xh=$(".xh",el), dots=$(".dots",el), hit=$(".hit",el);
+  const move=ev=>{ const r=svg.getBoundingClientRect(), sx=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left, px=sx*W/r.width; const i=Math.max(0,Math.min(dates.length-1,Math.round((px-ml)/iw*(dates.length-1))));
+    xh.setAttribute("x1",X(i)); xh.setAttribute("x2",X(i)); xh.style.display="";
+    dots.innerHTML=series.map(s=>s.values[i]==null?"":`<circle cx="${X(i)}" cy="${Y(s.values[i])}" r="4.5" fill="${s.color}" stroke="var(--surface)" stroke-width="2"/>`).join("");
+    tip.style.display="block"; tip.innerHTML=`<div class="h">${esc(new Date(dates[i]).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}))}</div>${series.map(s=>`<div class="r"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${s.color};margin-right:6px"></i>${esc(s.name)}</span><b>${s.values[i]==null?"—":esc(fmt(s.values[i]))}</b></div>`).join("")}`;
+    const tx=X(i)*r.width/W; tip.style.left=Math.min(r.width-tip.offsetWidth-4,Math.max(4,tx+14))+"px"; tip.style.top="34px"; };
+  hit.addEventListener("mousemove",move); hit.addEventListener("touchmove",move,{passive:true});
+  hit.addEventListener("mouseleave",()=>{ tip.style.display="none"; xh.style.display="none"; dots.innerHTML=""; });
+}
+/* fan chart: percentile bands of future price */
+function fanChart(el,f,fmt=inr){ if(!el||!f) return; const B=f.bands, W=Math.max(320,el.clientWidth||760),H=240,ml=64,mr=110,mt=12,mb=28,iw=W-ml-mr,ih=H-mt-mb;
+  const lo=Math.min(f.start,...B.map(b=>b.p10)), hi=Math.max(f.start,...B.map(b=>b.p90)), X=d=>ml+d/f.horizon*iw, Y=v=>mt+ih-(v-lo)/(hi-lo||1)*ih;
+  const pts=[{day:0,p10:f.start,p25:f.start,p50:f.start,p75:f.start,p90:f.start},...B];
+  const band=(a,b)=>`M${pts.map(p=>X(p.day)+","+Y(p[a])).join("L")}L${pts.slice().reverse().map(p=>X(p.day)+","+Y(p[b])).join("L")}Z`;
+  const last=B[B.length-1]; const lab=[["p90","Good (1 in 10 better)"],["p50","Middle"],["p10","Bad (1 in 10 worse)"]].map(([k,n])=>({y:Y(last[k]),v:last[k],n}));
+  for(let i=1;i<lab.length;i++) if(lab[i].y-lab[i-1].y<26) lab[i].y=lab[i-1].y+26;
+  const maxY=mt+ih-16; for(let i=lab.length-1;i>=0;i--){ if(lab[i].y>maxY) lab[i].y=maxY; if(i&&lab[i].y-lab[i-1].y<26) lab[i-1].y=lab[i].y-26; maxY; }
+  const st=(hi-lo)/4, mag=Math.pow(10,Math.floor(Math.log10(st))), step=[1,2,2.5,5,10].map(m=>m*mag).find(x=>st<=x); const yt=[]; for(let v=Math.ceil(lo/step)*step; v<=hi; v+=step) yt.push(v);
+  el.innerHTML=`<div class="legend"><span><i style="background:var(--band-outer)"></i>8 in 10 outcomes</span><span><i style="background:var(--band-inner)"></i>middle half</span><span><i style="background:var(--median)"></i>middle path</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Range of future prices">
+  <g class="grid">${yt.map(v=>`<line x1="${ml}" x2="${ml+iw}" y1="${Y(v)}" y2="${Y(v)}"/>`).join("")}</g><g class="axis">${yt.map(v=>`<text x="${ml-8}" y="${Y(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`).join("")}${[0,.25,.5,.75,1].map(t=>`<text x="${X(t*f.horizon)}" y="${H-8}" text-anchor="middle">${t?Math.round(t*f.horizon/21)+" mo":"today"}</text>`).join("")}</g>
+  <path d="${band("p90","p10")}" fill="var(--band-outer)"/><path d="${band("p75","p25")}" fill="var(--band-inner)"/><path d="M${pts.map(p=>X(p.day)+","+Y(p.p50)).join("L")}" fill="none" stroke="var(--median)" stroke-width="2"/>
+  <line x1="${ml}" x2="${ml+iw}" y1="${Y(f.start)}" y2="${Y(f.start)}" stroke="var(--muted)" stroke-dasharray="4 4"/><text x="${ml+4}" y="${Y(f.start)-6}" font-size="11" fill="var(--muted)">today ${esc(fmt(f.start))}</text>
+  ${lab.map(l=>`<text x="${ml+iw+8}" y="${l.y+1}" font-size="12" font-weight="600" fill="var(--text)">${esc(fmt(l.v))}</text><text x="${ml+iw+8}" y="${l.y+14}" font-size="11" fill="var(--muted)">${esc(l.n)}</text>`).join("")}</svg>`; }
+/* stock picker with live NSE + BSE search */
+function symBox(id,val,ph="Name, NSE / BSE symbol or BSE code"){ return `<div class="sbox"><input type="text" id="${id}" value="${esc(val||"")}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false"><div class="sug" id="${id}-sug"></div></div>`; }
+function wireSymBox(id,onPick){ const inp=$("#"+id), box=$("#"+id+"-sug"); let t=null, seq=0, rows=[], at=-1;
+  const close=()=>{ clearTimeout(t); seq++; box.style.display="none"; at=-1; };
+  const pick=r=>{ inp.value=r.key; close(); onPick&&onPick(r.key); };
+  inp.addEventListener("input",()=>{ clearTimeout(t); const q=inp.value.trim(); if(q.length<2){ close(); return; } t=setTimeout(async()=>{ const my=++seq; try{ const r=await api("universe",{mode:"search",q}); if(my!==seq) return; rows=r.rows; at=-1;
+    box.innerHTML=rows.length?rows.map((x,i)=>`<button type="button" data-i="${i}"><b>${esc(x.key)}</b> <span class="muted">${esc(x.name||"")}</span><span class="exs">${x.exchanges.map(e=>`<span class="ex ex-${e}">${e}</span>`).join("")}</span></button>`).join(""):'<div class="muted small" style="padding:8px 10px">No NSE or BSE stock matches.</div>';
+    box.style.display="block"; $$("button",box).forEach(b=>b.onmousedown=e=>{ e.preventDefault(); pick(rows[+b.dataset.i]); }); }catch(e){} },180); });
+  inp.addEventListener("keydown",e=>{ const B=$$("button",box); if(box.style.display==="block"&&B.length&&(e.key==="ArrowDown"||e.key==="ArrowUp")){ e.preventDefault(); at=(at+(e.key==="ArrowDown"?1:-1)+B.length)%B.length; B.forEach((b,i)=>b.classList.toggle("on",i===at)); }
+    else if(e.key==="Enter"){ if(at>=0&&rows[at]){ e.preventDefault(); pick(rows[at]); } else { close(); onPick&&onPick(inp.value.trim()); } } else if(e.key==="Escape") close(); });
+  inp.addEventListener("blur",()=>setTimeout(close,150)); }
+const exChips=ex=>(ex||[]).map(e=>`<span class="ex ex-${e}">${e}</span>`).join("");
+
+
+/* ---------------- Market */
+V.market=el=>{
+  el.innerHTML=`<div id="mk">${S.cache.market||""}</div>`;
+  const fresh=S.cache.market&&Date.now()-(S.marketAt||0)<60000;
+  if(!fresh){ if(!S.cache.market) $("#mk").innerHTML='<div class="card"><span class="spin"></span> Loading NSE, BSE and world markets…</div>'; S.marketAt=Date.now();
+    runJob("market",{},r=>{ if(r.result){ S.cache.market=marketHTML(r.result); } else if(!S.cache.market) S.cache.market=errBox(r.error); if(has("#mk")){ $("#mk").innerHTML=S.cache.market; wireSym(); } }).catch(e=>{ if(has("#mk")) $("#mk").innerHTML=errBox(e); }); }
+  else wireSym();
+};
+function marketHTML(r){
+  const ix=(r.indices?.indices)||[], main=["NIFTY 50","NIFTY NEXT 50","NIFTY MIDCAP 150","NIFTY SMALLCAP 250","NIFTY BANK","INDIA VIX"];
+  const tile=x=>`<div class="tile"><div class="k">${esc(x.index)}</div><div class="v">${n0(x.last)}</div><div class="d ${cls(x.change_pct)}">${arrow(x.change_pct)} ${pct(x.change_pct,2)} today · <span class="${cls(x.change_365d)}">${pct(x.change_365d,1)}</span> 1y${x.pe?` · P/E ${x.pe}`:""}</div></div>`;
+  const fd=r.fiidii?.rows||[];
+  const mv=(t,rows)=>`<div class="card"><h2>${t}</h2><table><tbody>${(rows?.rows||[]).slice(0,8).map(x=>`<tr><td class="sym"><a href="#" data-sym="${esc(x.symbol)}">${esc(x.symbol)}</a></td><td class="n">${inr(x.price)}</td><td class="n ${cls(x.change_pct)}">${pct(x.change_pct,2)}</td></tr>`).join("")}</tbody></table>${srcLine(rows?.source)}</div>`;
+  const bse=r.bse?.indices||[], g=r.global?.rows||[], br=r.breadth||[], ev=r.events||{};
+  const btile=x=>`<div class="tile"><div class="k">${esc(x.index)} <span class="ex ex-BSE">BSE</span></div><div class="v">${n0(x.last)}</div><div class="d ${cls(x.change_pct)}">${x.change_pct!=null?arrow(x.change_pct)+" "+pct(x.change_pct,2)+" today":'<span class="muted">change n/a after hours</span>'}${x.change_365d!=null?` · ${pct(x.change_365d,1)} 1y`:""}</div></div>`;
+  const val=br.find(x=>x.index==="NIFTY 50");
+  const mood=val?.pe?(val.pe<18?["Cheaper than usual","ok"]:val.pe<=24?["Around its usual range","neutral"]:["Expensive vs history","wait"]):null;
+  return `<div class="tiles">${ix.filter(x=>main.includes(x.index)).map(tile).join("")}${bse.slice(0,1).map(btile).join("")}</div>
+  ${bse.length>1?`<div class="card"><h2>BSE indices</h2><div class="tiles" style="margin:8px 0 0">${bse.slice(1).map(btile).join("")}</div>${srcLine(r.bse?.source)}</div>`:""}
+  <div class="grid g2"><div class="card"><h2>Market breadth & valuation</h2><p class="hint">How many stocks rose vs fell today, and what the index costs (NSE's own P/E, P/B, dividend yield). The Nifty 50's P/E has mostly sat between 18 and 24 over the last decade.</p>
+   ${br.map(x=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(x.index)}</b><span class="small">${x.advances} up · ${x.declines} down${x.ratio!=null?` · ratio ${x.ratio}`:""}</span></div><div class="oddsbar" style="height:12px;margin-top:6px"><div style="flex:${x.advances};background:var(--good)"></div><div style="flex:${x.declines};background:var(--bad)"></div></div><div class="small muted" style="margin-top:4px">P/E ${x.pe??"—"} · P/B ${x.pb??"—"} · dividend yield ${x.dy??"—"}%</div></div>`).join("")||'<div class="empty">Not available.</div>'}
+   ${mood?`<span class="status ${mood[1]}">Nifty 50 valuation: ${mood[0]}</span>`:""}${srcLine(r.indices?.source)}</div>
+   <div class="card"><h2>Global cues</h2><p class="hint">Overnight world markets, the rupee, crude and gold: what Indian markets often react to at the open.</p><table><tbody>${g.map(x=>`<tr><td>${esc(x.name)} <span class="tiny muted">${esc(x.note)}</span></td><td class="n">${n0(x.price)}</td><td class="n ${x.name.startsWith("USD")||x.name.startsWith("Brent")||x.name.startsWith("US 10")?cls(-x.change_pct):cls(x.change_pct)}">${pct(x.change_pct,2)}</td></tr>`).join("")}</tbody></table><p class="tiny muted">Green/red shows good/bad for Indian stocks: a weaker rupee, costlier crude or higher US yields are shown red.</p>${srcLine({name:"Yahoo Finance",url:"https://finance.yahoo.com/markets/"})}</div></div>
+  <div class="grid g2"><div class="card"><h2>FII vs DII today</h2><p class="hint">Net buying (+) or selling (−) in the cash market, ₹ crore, provisional</p>
+   ${fd.map(x=>`<div style="margin:10px 0"><div class="row" style="justify-content:space-between"><b>${esc(x.category)}</b><span class="${cls(x.net_cr)}" style="font-weight:650">${x.net_cr>0?"Bought":"Sold"} ${cr(Math.abs(x.net_cr))}</span></div><div class="small muted">Buy ${cr(x.buy_cr)} · Sell ${cr(x.sell_cr)} · ${esc(x.date)}</div></div>`).join("")||'<div class="empty">Not published yet</div>'}
+   ${srcLine(r.fiidii?.source)}</div>
+   <div class="card"><h2>Sectors</h2><table><tbody>${ix.filter(x=>!main.includes(x.index)).map(x=>`<tr><td>${esc(/^NIFTY \d+$/.test(x.index)?x.index:x.index.replace("NIFTY ",""))}</td><td class="n">${n0(x.last)}</td><td class="n ${cls(x.change_pct)}">${pct(x.change_pct,2)}</td><td class="n ${cls(x.change_30d)}">${pct(x.change_30d,1)} <span class="tiny muted">30d</span></td></tr>`).join("")}</tbody></table>${srcLine(r.indices?.source)}</div></div>
+  <div class="grid g2">${mv("Top gainers · Nifty 50",r.gainers)}${mv("Top losers · Nifty 50",r.losers)}</div>
+  ${ev.rows?`<div class="card"><h2>Board meetings this week</h2><p class="hint">Results, dividends and fund-raising on NSE's calendar for the next 7 days.${ev.mine?.length?` <b>Yours:</b> ${ev.mine.map(x=>`<a href="#" data-sym="${esc(x.symbol)}">${esc(x.symbol)}</a> (${esc(x.date)})`).join(", ")}`:""}</p><div class="tw"><table><tbody>${ev.rows.slice(0,15).map(x=>`<tr><td class="small">${esc(x.date)}</td><td class="sym"><a href="#" data-sym="${esc(x.symbol)}">${esc(x.symbol)}</a></td><td class="small">${esc(x.purpose)}</td></tr>`).join("")}</tbody></table></div>${srcLine(ev.source)}</div>`:""}
+  <div class="card"><h2>Market news</h2>${(r.news||[]).map(newsRow).join("")||'<div class="empty">No news.</div>'}</div>
+  ${r.errors?.length?box("warn","Some data could not be loaded: "+esc(r.errors.join(" · "))):""}`;
+}
+const TAGC={results:"wait",dividend:"ok",deal:"ok",rating:"neutral",regulatory:"no",promoter:"wait",ipo:"neutral",macro:"neutral"};
+const fmtT=t=>{ try{ return new Date(t).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}); }catch(e){ return t||""; } };
+const newsRow=i=>`<div class="news-item"><div class="when">${esc(fmtT(i.time))}${i.symbol?`<div><span class="chip sym">${esc(i.symbol)}</span></div>`:""}</div><div><a class="t" href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a><div class="small muted">${esc(i.source)}${i.kind==="filing"?" · exchange filing":""}</div>${i.summary?`<div class="small" style="color:var(--text-2)">${esc(i.summary).slice(0,260)}</div>`:""}<div>${(i.tags||[]).map(t=>`<span class="status ${TAGC[t]||"neutral"}" style="font-size:11px;padding:1px 7px;margin-right:4px">${esc(t)}</span>`).join("")}</div></div></div>`;
+function wireSym(){ $$("[data-sym]").forEach(a=>a.onclick=e=>{ e.preventDefault(); go("stock",{stockSym:a.dataset.sym}); }); }
+
+/* ---------------- Portfolio */
+const ACTC={"Add on dips":"ok","Hold":"neutral","Book partial profit":"wait","Trim (too big)":"wait","Review / consider exit":"no"};
+V.home=el=>{
+  const st=S.state, pf=st.portfolio, cfg=st.config;
+  el.innerHTML=`${!cfg.portfolio_edits_allowed?`<div class="card lock"><b>Portfolio is locked.</b> <span class="small muted">You can view and analyse it. Importing from Kite or editing needs "Allow portfolio edits" in Settings. Your Zerodha account itself is never changed; the Kite connection is read-only.</span></div>`:""}
+  <div class="card"><div class="row" style="justify-content:space-between"><div><h2>Holdings</h2><p class="hint" style="margin:0">${pf?`Source: ${esc(pf.source)} · ${esc(fmtT(pf.updated_at))}`:"No holdings saved yet"}</p></div>
+  <div class="row"><button class="btn sm" id="p-peek" data-busy="Reading Kite">View Kite holdings</button><button class="btn sm" id="p-imp" data-busy="Importing" ${cfg.portfolio_edits_allowed?"":"disabled title='Locked: allow edits in Settings'"}>Import from Kite</button><button class="btn sm" id="p-edit" ${cfg.portfolio_edits_allowed?"":"disabled title='Locked: allow edits in Settings'"}>Edit</button><button class="btn sm primary" id="p-sig" data-busy="Analysing every holding">Get signals</button></div></div>
+  <div id="p-out" style="margin-top:12px">${S.cache.pf||""}</div></div>`;
+  $("#p-sig").onclick=()=>jobInto("portfolio",{deep:true},"#p-out","pf",r=>pfHTML(r,true),"Analysing every holding",wireSym);
+  $("#p-peek").onclick=e=>busy(e.currentTarget,async()=>{ const r=await api("kite_peek"); const d=modal(`<h2>Your Kite holdings (read-only, not saved)</h2><div class="tw"><table><thead><tr><th>Stock</th><th class="n">Qty</th><th class="n">Avg</th><th class="n">LTP</th><th class="n">P&L</th><th class="n">Today</th></tr></thead><tbody>${r.holdings.map(h=>`<tr><td class="sym">${esc(h.symbol)}</td><td class="n">${n0(h.qty)}</td><td class="n">${inr(h.avg)}</td><td class="n">${inr(h.price)}</td><td class="n ${cls(h.pnl)}">${inr(h.pnl,0)}</td><td class="n ${cls(h.day_change_pct)}">${pct(h.day_change_pct,2)}</td></tr>`).join("")}</tbody></table></div>${r.mf_holdings.length?`<h3>Coin mutual funds</h3>${r.mf_holdings.map(m=>`<div class="small">${esc(m.fund)} · ${n0(m.units)} units · P&L ${inr(m.pnl,0)}</div>`).join("")}`:`<p class="small muted">No Coin mutual fund holdings returned${r.mf_error?": "+esc(r.mf_error):""}.</p>`}${srcLine(r.source)}<div class="row" style="justify-content:flex-end"><button class="btn" onclick="this.closest('dialog').close()">Close</button></div>`); }).catch(()=>{});
+  $("#p-imp").onclick=e=>{ if(!confirm("Replace the holdings saved on this computer with your Kite holdings? (Read-only: nothing changes in Zerodha.)")) return; busy(e.currentTarget,async()=>{ const r=await api("kite_import"); S.state.portfolio=r.portfolio; toast("Imported "+r.portfolio.positions.length+" holdings"); S.cache.pf=""; render(); }).catch(()=>{}); };
+  $("#p-edit").onclick=editPf;
+  if(!S.cache.pf && pf?.positions?.length) api("portfolio",{}).then(r=>{ S.cache.pf=pfHTML(r,false); if(has("#p-out")) $("#p-out").innerHTML=S.cache.pf; wireSym(); }).catch(e=>$("#p-out").innerHTML=errBox(e));
+  else wireSym();
+};
+function pfHTML(r,deep){
+  const R=r.rows||[]; if(!R.length) return `<div class="empty">No holdings. Use "View Kite holdings", or allow edits in Settings to import or type them in.</div>`;
+  const val=R.reduce((a,x)=>a+x.value,0), cost=R.reduce((a,x)=>a+x.cost,0), day=R.reduce((a,x)=>a+(x.price&&x.prev_close?(x.price-x.prev_close)*x.qty:0),0);
+  const byCap={}; R.forEach(x=>{ const k=x.cap||"unknown"; byCap[k]=(byCap[k]||0)+x.value; });
+  return `<div class="tiles"><div class="tile"><div class="k">Value</div><div class="v">${big(val)}</div><div class="d">${R.length} stocks</div></div>
+  <div class="tile"><div class="k">Total gain</div><div class="v ${cls(val-cost)}">${big(val-cost)}</div><div class="d ${cls(val-cost)}">${pct((val-cost)/cost*100)}</div></div>
+  <div class="tile"><div class="k">Today</div><div class="v ${cls(day)}">${big(day)}</div><div class="d">since yesterday's close</div></div>
+  <div class="tile"><div class="k">By size</div><div class="d" style="margin-top:6px">${["large","mid","small","other","unknown"].filter(k=>byCap[k]).map(k=>`<span class="cap">${k}</span> ${(byCap[k]/val*100).toFixed(0)}%`).join(" · ")}</div></div></div>
+  <div class="tw"><table><thead><tr><th>Stock</th><th>Size</th><th class="n">Qty</th><th class="n">Avg</th><th class="n">Price</th><th class="n">Today</th><th class="n">Gain</th><th class="n">Weight</th>${deep?"<th>Score</th><th>Signal & why</th>":""}</tr></thead><tbody>
+  ${R.sort((a,b)=>b.value-a.value).map(x=>`<tr><td class="sym"><a href="#" data-sym="${esc(x.symbol)}">${esc(x.symbol)}</a></td><td>${x.cap?`<span class="cap">${esc(x.cap)}</span>`:""}</td><td class="n">${n0(x.qty)}</td><td class="n">${inr(x.avg)}</td><td class="n">${inr(x.price)}</td><td class="n ${cls(x.change_pct)}">${pct(x.change_pct,2)}</td><td class="n ${cls(x.value-x.cost)}">${pct((x.value-x.cost)/x.cost*100)}</td><td class="n">${x.weight_pct?.toFixed(1)}%</td>
+  ${deep?`<td>${scoreChip(x.score?.score)}</td><td><span class="status ${ACTC[x.signal?.action]||"neutral"}">${esc(x.signal?.action||"—")}</span><div class="tiny muted">${(x.signal?.reasons||[]).map(esc).join(" · ")}${x.signal?.review_below?` · review if it closes below ${inr(x.signal.review_below)}`:""}</div>${srcLine(x.sources||[])}</td>`:""}</tr>`).join("")}</tbody></table></div>
+  ${deep?`<p class="tiny muted">Signals are rules, not advice. Score = fundamentals checklist (ROCE, ROE, 5-year growth, debt, latest quarter, P/E vs sector, promoter and FII/DII trend, 200-day average). Click a stock for every rule and its source.</p>`:""}
+  ${r.errors?.length?box("warn",esc(r.errors.join(" · "))):""}`;
+}
+function editPf(){
+  const pf=S.state.portfolio||{cash:0,positions:[]};
+  const row=p=>`<tr><td><input type="text" class="ps" value="${esc(p.symbol||"")}" placeholder="RELIANCE" style="text-transform:uppercase"></td><td><input type="number" class="pq" value="${esc(p.qty||"")}"></td><td><input type="number" class="pa" value="${esc(p.avg||"")}" step="any"></td><td><button class="btn sm ghost" data-rm>✕</button></td></tr>`;
+  const d=modal(`<h2>Edit holdings (saved on this computer only)</h2><label class="f" style="max-width:220px">Cash (₹)<input type="number" id="m-cash" value="${esc(pf.cash||0)}"></label><div class="tw"><table><thead><tr><th>NSE symbol</th><th>Qty</th><th>Avg price ₹</th><th></th></tr></thead><tbody id="m-rows">${(pf.positions.length?pf.positions:[{}]).map(row).join("")}</tbody></table></div><button class="btn sm" id="m-add">+ Add</button><div id="m-err"></div><div class="row" style="justify-content:flex-end"><button class="btn" id="m-c">Cancel</button><button class="btn primary" id="m-s" data-busy="Saving">Save</button></div>`);
+  const wire=()=>$$("[data-rm]",d).forEach(b=>b.onclick=()=>b.closest("tr").remove()); wire();
+  $("#m-add",d).onclick=()=>{ $("#m-rows",d).insertAdjacentHTML("beforeend",row({})); wire(); };
+  $("#m-c",d).onclick=()=>d.close();
+  $("#m-s",d).onclick=e=>busy(e.currentTarget,async()=>{ try{ const r=await api("portfolio_save",{cash:$("#m-cash",d).value,positions:$$("#m-rows tr",d).map(t=>({symbol:$(".ps",t).value,qty:$(".pq",t).value,avg:$(".pa",t).value}))}); S.state.portfolio=r.portfolio; S.cache.pf=""; d.close(); render(); }catch(err){ $("#m-err",d).innerHTML=errBox(err); throw err; } }).catch(()=>{});
+}
+
+/* ---------------- Watchlist */
+V.watch=el=>{
+  el.innerHTML=`<div class="card"><h2>Add NSE or BSE stocks</h2><div class="row"><label class="f grow"><input type="text" id="w-in" placeholder="e.g. TMPV, DIXON, BSE:NSDL, 500325" style="text-transform:uppercase"></label><button class="btn primary" id="w-add">Add</button></div><div id="w-err"></div></div><div class="card"><div class="row" style="justify-content:space-between"><h2>Watchlist</h2><button class="btn sm" id="w-r" data-busy="Loading">Refresh prices</button></div><div id="w-t"></div></div>`;
+  const save=async l=>{ const r=await api("watchlist",{symbols:l}); S.state.watchlist=r.watchlist; draw(); };
+  const draw=q=>{ const W=S.state.watchlist; $("#w-t").innerHTML=!W.length?'<div class="empty">Empty.</div>':`<table><thead><tr><th>Stock</th><th class="n">Price</th><th class="n">Today</th><th class="n">52w range</th><th></th></tr></thead><tbody>${W.map(s=>{const x=(q||S.cache.wq||{})[s]||{};return `<tr><td class="sym"><a href="#" data-sym="${esc(s)}">${esc(s)}</a></td><td class="n">${inr(x.price)}</td><td class="n ${cls(x.change_pct)}">${pct(x.change_pct,2)}</td><td class="n muted">${x.year_low?inr(x.year_low,0)+" – "+inr(x.year_high,0):"—"}</td><td class="n acts"><button class="btn sm ghost" data-go-deb="${esc(s)}">Debate</button><button class="btn sm ghost" data-go-sim="${esc(s)}">Replay</button><button class="btn sm ghost danger" data-rm="${esc(s)}">✕</button></td></tr>`}).join("")}</tbody></table>`;
+    $$("[data-rm]").forEach(b=>b.onclick=()=>save(W.filter(x=>x!==b.dataset.rm))); $$("[data-go-deb]").forEach(b=>b.onclick=()=>go("debate",{debSym:b.dataset.goDeb})); $$("[data-go-sim]").forEach(b=>b.onclick=()=>go("sim",{simSym:b.dataset.goSim})); wireSym(); };
+  const load=()=>api("quotes",{symbols:S.state.watchlist}).then(r=>{ S.cache.wq=r.quotes; draw(r.quotes); });
+  $("#w-add").onclick=()=>save([...S.state.watchlist,...$("#w-in").value.toUpperCase().split(/[\s,;]+/).filter(Boolean)]).then(()=>{ $("#w-in").value=""; load(); }).catch(e=>$("#w-err").innerHTML=errBox(e));
+  $("#w-r").onclick=e=>busy(e.currentTarget,load).catch(()=>{});
+  draw(); load().catch(e=>toast(e.message,true));
+};
+
+/* ---------------- Stock analysis */
+V.stock=el=>{
+  const pre=S.stockSym||""; S.stockSym=null;
+  el.innerHTML=`<div class="card"><div class="row"><label class="f">Stock (NSE or BSE)${symBox("s-in",pre||S.stockLast||"","Name, symbol, BSE code or ISIN")}</label><button class="btn primary" id="s-go">Analyse</button>${S.state.watchlist.length?'<span class="small muted" style="margin-left:8px">Watchlist:</span>':""}${S.state.watchlist.slice(0,8).map(s=>`<button class="btn sm" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div></div><div id="s-out">${S.cache.stock||""}</div>`;
+  const run=v=>{ const q=(v||$("#s-in").value).trim(); if(!q) return; S.stockLast=q; jobInto("stock",{symbol:q},"#s-out","stock",r=>{ S._st=r; return stockHTML(r); },"Analysing "+q.toUpperCase()+" (NSE, BSE, Screener, news)",wireStock); };
+  wireSymBox("s-in",run); $("#s-go").onclick=()=>{ $("#s-in").dispatchEvent(new Event("blur")); run(); };
+  $$("[data-q]",el).forEach(b=>b.onclick=()=>{ $("#s-in").value=b.dataset.q; run(b.dataset.q); });
+  if(pre) run(pre); else wireStock();
+};
+const DSC={good:["ok","Good"],mixed:["wait","Mixed"],weak:["no","Weak"],unknown:["neutral","n/a"]};
+function stockHTML(r){
+  const q=r.quote||{}, f=r.fund||{}, t=r.tech||{}, sc=r.score||{}, L=r.levels||{}, dv=f.derived||{}, m=t.macd||{};
+  const sh=f.shareholding||[], qs=f.quarters||[], yrs=(f.annual?.years)||[], pr=r.peers||[];
+  const g=f.growth||{};
+  const dec=r.decision||[];
+  const ratio=(k,v,hint)=>`<dt>${k}</dt><dd>${v??"—"}${hint?` <span class="tiny muted">${hint}</span>`:""}</dd>`;
+  return `${(r.notes||[]).map(n=>box("info",esc(n))).join("")}<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><b style="font-size:19px">${esc(q.name||f.name||r.symbol)}</b> <span class="muted">${esc(r.symbol)} · ${esc(q.industry||"")}</span> ${exChips(r.listing?.exchanges||[r.exchange])} ${r.cap?`<span class="cap">${esc(r.cap)} cap</span>`:""}${r.listing?.bse_code?` <span class="tiny muted">BSE ${esc(r.listing.bse_code)}</span>`:""}</div><div style="text-align:right"><div style="font-size:24px;font-weight:700">${inr(q.price||t.last)}</div><div class="${cls(q.change_pct)}">${arrow(q.change_pct)} ${pct(q.change_pct,2)} today</div></div></div>
+  <div class="row small" style="margin-top:8px;gap:14px">${Object.entries(r.links||{}).filter(([k,v])=>v).map(([k,v])=>`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">${esc(k)} ↗</a>`).join("")}</div>${srcLine(q.source)}</div>
+  ${dec.length?`<div class="card"><h2>At a glance: should a long-term investor look closer?</h2><p class="hint">Five questions, each answered with the numbers behind it. Rules, not advice.</p><div class="dec">${dec.map(d=>`<div><div class="a"><b style="color:var(--text)">${esc(d.area)}</b><span class="status ${DSC[d.status][0]}">${DSC[d.status][1]}</span></div><div class="t">${esc(d.text)}</div></div>`).join("")}</div></div>`:""}
+  <div class="grid g2"><div class="card"><h2>Long-term rule score ${scoreChip(sc.score)} <span class="muted small">${esc(sc.verdict||"")}</span></h2><p class="hint">Each rule: ✓ adds, ✗ subtracts, • neutral. Thresholds are shown so you can disagree.</p>
+   ${(sc.rules||[]).map(x=>`<div class="rule"><b class="${x.ok?"up":x.ok===false?"down":"muted"}">${x.ok?"✓":x.ok===false?"✗":"•"}</b><span>${esc(x.text)}${x.ref?` <a class="tiny" href="${esc(safeUrl(x.ref))}" target="_blank" rel="noopener noreferrer">source</a>`:""}</span></div>`).join("")||'<div class="empty">Fundamentals not available.</div>'}
+   ${srcLine(f.source)}</div>
+   <div class="card"><h2>Price & levels</h2><dl class="kv"><dt>52-week range</dt><dd>${inr(t.low_52w)} – ${inr(t.high_52w)} (${pct(t.from_high_pct)} from high)</dd><dt>50 / 200-day avg</dt><dd>${inr(t.sma50)} / ${inr(t.sma200)} ${t.above_200?'<span class="up">above 200-day</span>':t.above_200===false?'<span class="down">below 200-day</span>':""}</dd><dt>RSI (14)</dt><dd>${t.rsi14??"—"} ${t.rsi14>=70?"(overbought)":t.rsi14<=30?"(oversold)":""}</dd><dt>MACD (12,26,9)</dt><dd>${m.macd!=null?`${m.macd} vs signal ${m.signal} · <span class="${m.above?"up":"down"}">${m.above?"bullish":"bearish"}</span>${m.cross?` <span class="status ${m.cross==="bullish"?"ok":"no"}" style="font-size:11px">fresh ${m.cross} cross</span>`:""}`:"—"}</dd><dt>Bollinger %B</dt><dd>${t.boll_pct_b??"—"} <span class="tiny muted">(0 = lower band, 1 = upper band)</span></dd><dt>Beta vs Nifty</dt><dd>${t.beta??"—"} <span class="tiny muted">${t.beta!=null?(t.beta>1.2?"moves more than the market":t.beta<0.8?"steadier than the market":"moves with the market"):""}</span></dd><dt>Volatility</dt><dd>${t.volatility_1y!=null?t.volatility_1y+"% a year":"—"}</dd><dt>Volume today</dt><dd>${t.vol_ratio!=null?t.vol_ratio+"× the 20-day average":"—"}</dd><dt>Returns</dt><dd>1m ${pct(t.ret_1m)} · 3m ${pct(t.ret_3m)} · 1y ${pct(t.ret_1y)}</dd><dt>Delivery today</dt><dd>${q.delivery_pct!=null?q.delivery_pct+"% of volume":"—"}</dd><dt>Circuit band</dt><dd>${q.circuit_low?inr(q.circuit_low)+" – "+inr(q.circuit_high):"—"}</dd></dl>
+   <hr class="sep"><h3 style="margin:0 0 6px;font-size:14px">Levels to act on (from the numbers above)</h3><dl class="kv"><dt>Accumulate zone</dt><dd>near the 50-day ${inr(L.support_50dma)} or 200-day ${inr(L.support_200dma)}</dd><dt>Review / exit if</dt><dd>a weekly close below ${inr(L.support_200dma?L.support_200dma*0.97:null)} (3% under the 200-day)</dd><dt>Swing stop (2×ATR)</dt><dd>${inr(L.swing_stop)}${t.atr_is_proxy?" <span class='tiny muted'>(ATR estimated from closes)</span>":""}</dd><dt>Resistance</dt><dd>52-week high ${inr(L.resistance_52w)}</dd></dl>${srcLine(r.price_source)}</div></div>
+  <div class="grid g2"><div class="card"><h2>Valuation & quality</h2><dl class="kv"><dt>Market cap</dt><dd>${cr(f.market_cap_cr)}</dd>${ratio("P/E",f.pe,[q.sector_pe?`sector ${q.sector_pe}`:"",f.median_pe?`own 5-yr median ${f.median_pe}`:""].filter(Boolean).join(" · "))}${ratio("EPS (12 months)",dv.eps_ttm!=null?inr(dv.eps_ttm):null,dv.eps_cagr_5y!=null?`grew ${dv.eps_cagr_5y}% a year over 5 years`:"")}${ratio("P/B",f.pb,f.book_value?"book value "+inr(f.book_value):"")}${ratio("PEG",dv.peg,"P/E ÷ EPS growth; under 1 is cheap for its growth")}${ratio("Earnings yield",dv.earnings_yield!=null?dv.earnings_yield+"%":null,"compare with a ~7% FD")}${ratio("ROCE / ROE",`${f.roce??"—"}% / ${f.roe??"—"}%`)}${ratio("Debt / equity",f.debt_to_equity??dv.debt_to_equity)}${ratio("Interest cover",dv.interest_cover!=null?dv.interest_cover+"×":null,"operating profit ÷ interest")}${ratio("Free cash flow",dv.fcf_5y_cr!=null?cr(dv.fcf_5y_cr)+" over 5 yrs":null,dv.fcf_positive_years?"positive in "+dv.fcf_positive_years+" years":"")}${ratio("Cash conversion",dv.cash_conversion,"operating cash ÷ profit, 5 yrs; 0.8+ means profits are real cash")}${ratio("Dividend yield",f.dividend_yield!=null?f.dividend_yield+"%":null,dv.payout!=null?"payout "+dv.payout+"% of profit":"")}${ratio("Quality checks",dv.quality_score,"Piotroski-style yes/no tests below")}${Object.entries(g).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${Object.entries(v).map(([a,b])=>esc(a)+" "+(b??"—")+"%").join(" · ")}</dd>`).join("")}</dl>
+   ${dv.quality_checks?.length?`<details style="margin-top:8px"><summary>Quality checks (${esc(dv.quality_score)})</summary>${dv.quality_checks.map(c=>`<div class="rule"><b class="${c.ok?"up":"down"}">${c.ok?"✓":"✗"}</b><span>${esc(c.check)}</span></div>`).join("")}</details>`:""}
+   ${f.pros?.length||f.cons?.length?`<hr class="sep"><div class="small"><b class="up">Pros</b> ${f.pros.map(esc).join(" · ")||"—"}<br><b class="down">Cons</b> ${f.cons.map(esc).join(" · ")||"—"}</div><div class="tiny muted">Pros/cons are Screener's machine-generated checklist.</div>`:""}${srcLine(f.source)}</div>
+   <div class="card"><h2>Who owns it</h2><p class="hint">% of shares, quarter by quarter</p><div class="tw"><table><thead><tr><th>Quarter</th><th class="n">Promoters</th><th class="n">FIIs</th><th class="n">DIIs</th><th class="n">Public</th></tr></thead><tbody>${sh.slice(-6).reverse().map(x=>`<tr><td>${esc(x.quarter)}</td><td class="n">${x.promoters??"—"}</td><td class="n">${x.fii??"—"}</td><td class="n">${x.dii??"—"}</td><td class="n">${x.public??"—"}</td></tr>`).join("")}</tbody></table></div>${srcLine(f.source, r.nse_shareholding?.source)}</div></div>
+  ${r.pe_history?.pe?.length?`<div class="card"><h2>P/E over 5 years</h2><p class="hint">Is it cheap or dear compared with its own past? Dashed line: 5-year median P/E ${r.pe_history.median_pe??""}.</p><div class="chart" id="pe-ch"></div>${srcLine(f.source)}</div>`:""}
+  ${yrs.length?`<div class="card"><h2>Ten years of results</h2><p class="hint">₹ crore, consolidated where available.</p><div class="tw"><table><thead><tr><th></th>${yrs.slice(-10).map(y=>`<th class="n">${esc(y.year.replace("Mar ","FY"))}</th>`).join("")}</tr></thead><tbody>${[["Sales","sales"],["Operating profit","op_profit"],["OPM %","opm"],["Net profit","net_profit"],["EPS ₹","eps"],["Borrowings","borrowings"],["Cash from operations","cfo"],["Free cash flow","fcf"],["ROCE %","roce"],["Dividend payout %","payout"]].map(([l,k])=>`<tr><td class="small">${l}</td>${yrs.slice(-10).map(y=>`<td class="n ${(k==="net_profit"||k==="fcf")&&y[k]<0?"down":""}">${n0(y[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div><dl class="kv" style="margin-top:10px">${["3","5","10"].map(n=>`<dt>${n}-year growth a year</dt><dd>sales ${dv["sales_cagr_"+n+"y"]??"—"}% · profit ${dv["profit_cagr_"+n+"y"]??"—"}% · EPS ${dv["eps_cagr_"+n+"y"]??"—"}%</dd>`).join("")}<dt>Loss-making years</dt><dd>${dv.loss_years_10y??"—"} of the last 10</dd></dl>${srcLine(f.source)}</div>`:""}
+  ${pr.length?`<div class="card"><h2>Compared with peers</h2><div class="tw"><table><thead><tr><th>Company</th><th class="n">Price</th><th class="n">P/E</th><th class="n">Mcap ₹ Cr</th><th class="n">ROCE</th><th class="n">Div yld</th><th class="n">Qtr profit YoY</th><th class="n">Qtr sales YoY</th></tr></thead><tbody>${pr.map(x=>`<tr ${x.symbol&&(x.symbol===r.symbol||x.symbol===f.symbol)?'style="background:var(--accent-soft)"':""}><td class="small">${x.symbol?`<a href="#" data-sym="${esc(x.symbol)}">${esc(x.name)}</a>`:esc(x.name)}</td><td class="n">${n0(x.price)}</td><td class="n">${x.pe??"—"}</td><td class="n">${n0(x.mcap_cr)}</td><td class="n">${x.roce!=null?x.roce+"%":"—"}</td><td class="n">${x.div_yield!=null?x.div_yield+"%":"—"}</td><td class="n ${cls(x.qtr_profit_var)}">${pct(x.qtr_profit_var)}</td><td class="n ${cls(x.qtr_sales_var)}">${pct(x.qtr_sales_var)}</td></tr>`).join("")}</tbody></table></div>${srcLine({name:"Screener.in peer comparison",url:(f.source||{}).url})}</div>`:""}
+  <div class="card"><h2>Quarterly results</h2><div class="tw"><table><thead><tr><th>Quarter</th><th class="n">Sales ₹ Cr</th><th class="n">YoY</th><th class="n">Net profit ₹ Cr</th><th class="n">YoY</th><th class="n">OPM</th><th class="n">EPS ₹</th></tr></thead><tbody>${qs.slice().reverse().map(x=>`<tr><td>${esc(x.quarter)}</td><td class="n">${n0(x.sales_cr)}</td><td class="n ${cls(x.sales_yoy_pct)}">${pct(x.sales_yoy_pct)}</td><td class="n">${n0(x.net_profit_cr)}</td><td class="n ${cls(x.net_profit_yoy_pct)}">${pct(x.net_profit_yoy_pct)}</td><td class="n">${x.opm_pct??"—"}%</td><td class="n">${x.eps??"—"}</td></tr>`).join("")}</tbody></table></div>${srcLine(f.source)}</div>
+  <div class="card"><h2>Bulk & block deals · last 12 months</h2>${(r.deals||[]).length?`<div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>Client</th><th>Side</th><th class="n">Qty</th><th class="n">Price</th></tr></thead><tbody>${r.deals.slice(0,30).map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.kind)}</td><td>${esc(d.client)}</td><td class="${d.side==="BUY"?"up":"down"}">${esc(d.side)}</td><td class="n">${n0(d.qty)}</td><td class="n">${inr(d.price)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No bulk or block deals reported.</div>'}${srcLine(r.deals_source)}</div>
+  ${r.actions?.rows?.length?`<div class="card"><h2>Dividends, splits & bonuses</h2><div class="tw"><table><tbody>${r.actions.rows.slice(0,12).map(a=>`<tr><td class="small">${esc(a.ex_date)}</td><td class="small">${esc(a.subject)}</td></tr>`).join("")}</tbody></table></div>${srcLine(r.actions.source)}</div>`:""}
+  <div class="card"><h2>News & filings</h2>${(r.news||[]).map(newsRow).join("")||'<div class="empty">Nothing in the last 7 days.</div>'}</div>
+  <div class="row"><button class="btn" data-go-deb="${esc(r.symbol)}">Bull vs Bear</button><button class="btn" data-go-sim="${esc(r.symbol)}">Time Machine</button></div>
+  ${r.errors?.length?box("info","Notes: "+esc(r.errors.join(" · "))):""}`;
+}
+function wireStock(){ wireSym(); const r=S._st; if(r?.pe_history?.pe?.length&&has("#pe-ch")){ const P=r.pe_history.pe; lineChart($("#pe-ch"),{dates:P.map(x=>x[0]),series:[{name:"P/E",values:P.map(x=>x[1]),color:"var(--s1)"},...(r.pe_history.median_pe?[{name:"5-yr median",values:P.map(()=>r.pe_history.median_pe),color:"var(--muted)",dash:"5 4",width:1.5}]:[])],fmt:v=>(+v).toFixed(1),height:220}); }
+  $$("[data-go-deb]").forEach(b=>b.onclick=()=>go("debate",{debSym:b.dataset.goDeb})); $$("[data-go-sim]").forEach(b=>b.onclick=()=>go("sim",{simSym:b.dataset.goSim})); }
+
+/* ---------------- Ideas by size */
+V.ideas=el=>{
+  const o=S.ideaOpts||(S.ideaOpts={bucket:"large",limit:25,offset:0});
+  el.innerHTML=`<div class="card"><h2>Pick a size</h2><p class="hint"><b>Large</b> = NIFTY 100, <b>Mid</b> = NIFTY MIDCAP 150, <b>Small</b> = NIFTY SMALLCAP 250 (NSE Indices' official lists, same ranking SEBI uses for fund categories). Each stock gets the same rule checklist; click one for the evidence.</p>
+  <div class="row"><div class="seg" id="i-b"><button data-v="large">Large cap</button><button data-v="mid">Mid cap</button><button data-v="small">Small cap</button></div><label class="f">How many<select id="i-n"><option>15</option><option selected>25</option><option>50</option></select></label><label class="f">Start from #<input type="number" id="i-o" class="sm" value="${o.offset}" min="0" step="25"></label><button class="btn primary" id="i-go" data-busy="Scoring (about 1 s per stock)">Rank them</button></div></div><div id="i-out">${S.cache.ideas||""}</div>`;
+  $$("#i-b button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===o.bucket); b.onclick=()=>{ o.bucket=b.dataset.v; V.ideas(el); }; });
+  $("#i-n").value=o.limit; $("#i-n").onchange=e=>o.limit=+e.target.value; $("#i-o").onchange=e=>o.offset=+e.target.value;
+  $("#i-go").onclick=()=>jobInto("ideas",{...o},"#i-out","ideas",ideasHTML,"Scoring "+o.limit+" "+o.bucket+" caps",wireSym);
+  wireSym();
+};
+function ideasHTML(r){
+  const R=r.results;
+  return `<div class="card"><h2>${esc(r.index)} · #${r.offset+1}–${r.offset+R.length} of ${r.total}</h2><p class="hint"><b>Worth watching in the next few days</b> (score ≥ 55 and a pullback ≥ 15% from the high, RSI under 40, or a fresh 20-day breakout): ${r.watch.length?r.watch.map(s=>`<a href="#" data-sym="${esc(s)}"><b>${esc(s)}</b></a>`).join(", "):"none in this batch"}</p>
+  <div class="tw"><table><thead><tr><th>Score</th><th>Stock</th><th>Verdict</th><th class="n">Price</th><th class="n">Mcap</th><th class="n">P/E</th><th class="n">P/B</th><th class="n">PEG</th><th class="n">D/E</th><th class="n">ROCE</th><th class="n">1y</th><th class="n">From high</th><th class="n">RSI</th><th>Trend</th></tr></thead><tbody>
+  ${R.map(x=>`<tr><td>${scoreChip(x.score)}</td><td class="sym"><a href="#" data-sym="${esc(x.symbol)}">${esc(x.symbol)}</a><div class="tiny muted">${esc(x.name||"")}</div></td><td class="small">${esc(x.verdict||"no data")}${x.breakout?' <span class="status ok" style="font-size:11px">breakout</span>':""}</td><td class="n">${inr(x.price)}</td><td class="n">${cr(x.mcap_cr)}</td><td class="n">${x.pe??"—"}</td><td class="n">${x.pb??"—"}</td><td class="n">${x.peg??"—"}</td><td class="n">${x.de??"—"}</td><td class="n">${x.roce??"—"}%</td><td class="n ${cls(x.ret_1y)}">${pct(x.ret_1y,0)}</td><td class="n">${pct(x.from_high,0)}</td><td class="n">${x.rsi??"—"}</td><td class="small">${x.above_200?'<span class="up">above 200d</span>':x.above_200===false?'<span class="down">below 200d</span>':"—"}</td></tr>`).join("")}</tbody></table></div>
+  ${srcLine(r.index_source,{name:"Screener.in (fundamentals)",url:"https://www.screener.in/"},{name:"Yahoo Finance (prices)",url:"https://finance.yahoo.com/"})}</div>`;
+}
+
+/* ---------------- Debate */
+V.debate=el=>{
+  const pre=S.debSym||""; S.debSym=null;
+  el.innerHTML=`<div class="card"><div class="row"><label class="f">Stock (NSE or BSE)${symBox("d-in",pre)}</label><button class="btn primary" id="d-go" ${S.state.claude?"":"disabled"}>Run debate</button></div>${S.state.claude?"":box("warn","Needs Claude Code installed and signed in on this Mac.")}<p class="tiny muted">Claude gets no tools and no internet: only the facts the dashboard just fetched. Every point must cite the source link.</p></div><div id="d-out">${S.cache.deb||""}</div>`;
+  const run=()=>{ const v=$("#d-in").value.trim(); if(!v||!S.state.claude) return; jobInto("debate",{symbol:v},"#d-out","deb",debHTML,"Collecting facts, then Claude writes both sides (1–2 min)"); };
+  wireSymBox("d-in",run); $("#d-go").onclick=run; if(pre&&S.state.claude) run();
+};
+function debHTML(d){
+  const pt=x=>`<div class="pt"><div class="p">${esc(x.point)}</div><div class="e">${esc(x.evidence)}${x.ref?` · <a href="${esc(safeUrl(x.ref))}" target="_blank" rel="noopener noreferrer">source</a>`:""}</div></div>`;
+  return `<div class="card"><h2>${esc(d.headline)}</h2><div class="row small"><span class="status ${d.lean==="bullish"?"ok":d.lean==="bearish"?"no":"neutral"}">${esc(d.lean)}</span><span class="muted">confidence ${esc(d.confidence)} · ${esc(d.generated_at)}</span></div></div>
+  <div class="debate"><div class="card side-bull"><h2 class="up">Bull case</h2>${(d.bull||[]).map(pt).join("")}</div><div class="card side-bear"><h2 class="down">Bear case</h2>${(d.bear||[]).map(pt).join("")}</div></div>
+  <div class="card"><dl class="kv"><dt>Verdict</dt><dd>${esc(d.verdict)}</dd><dt>Entry zone</dt><dd>${esc(d.entry_zone)}</dd><dt>Exit / review if</dt><dd>${esc(d.exit_or_review_if)}</dd><dt>Risks</dt><dd>${(d.risks||[]).map(esc).join(" · ")}</dd><dt>Watch next</dt><dd>${(d.watch_next||[]).map(esc).join(" · ")}</dd></dl>
+  <div class="row small" style="margin-top:8px">${Object.entries(d.links||{}).filter(([k,v])=>v).map(([k,v])=>`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">${esc(k)} ↗</a>`).join("")}</div>${d.gaps?.length?`<div class="tiny muted">Gaps: ${esc(d.gaps.join(" · "))}</div>`:""}</div>`;
+}
+
+/* ---------------- Mutual funds */
+V.mf=el=>{
+  el.innerHTML=`<div class="card"><h2>Find a fund</h2><div class="row"><label class="f grow"><input type="text" id="f-q" placeholder="e.g. Parag Parikh Flexi Cap Direct Growth"></label><button class="btn primary" id="f-s" data-busy="Searching">Search</button></div><div id="f-res"></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><h2>My funds</h2><button class="btn sm primary" id="f-a" data-busy="Reading NAVs">Analyse my funds</button></div><p class="hint">From Coin (Kite) use "View Kite holdings" on My Portfolio. Paytm Money / INDmoney: add the same scheme here with units and amount invested.</p><div id="f-my">${S.cache.mf||""}</div></div><div id="f-one"></div>`;
+  const fundsList=()=>S.state.mf?.funds||[];
+  $("#f-s").onclick=e=>busy(e.currentTarget,async()=>{ const r=await api("mf_search",{q:$("#f-q").value}); $("#f-res").innerHTML=r.length?`<table><tbody>${r.map(x=>`<tr><td class="small">${esc(x.schemeName)}</td><td class="n acts"><button class="btn sm ghost" data-an="${x.schemeCode}">Analyse</button><button class="btn sm ghost" data-add="${x.schemeCode}" data-nm="${esc(x.schemeName)}">+ My funds</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No match.</div>';
+    $$("[data-an]").forEach(b=>b.onclick=()=>one(b.dataset.an));
+    $$("[data-add]").forEach(b=>b.onclick=async()=>{ const units=prompt("Units you hold (0 if you just want to track it)","0"); if(units===null) return; const inv=prompt("Amount invested ₹","0"); try{ const r=await api("mf_save",{funds:[...fundsList(),{code:+b.dataset.add,name:b.dataset.nm,units,invested:inv}]}); S.state.mf={funds:r.funds}; toast("Added"); }catch(e){ toast(e.message,true);} }); }).catch(()=>{});
+  const one=c=>api("mf_analyse",{code:c}).then(a=>{ $("#f-one").innerHTML=mfCard(a); }).catch(e=>$("#f-one").innerHTML=errBox(e));
+  $("#f-a").onclick=()=>jobInto("mf_portfolio",{},"#f-my","mf",r=>r.funds.length?`<div class="tw"><table><thead><tr><th>Fund</th><th class="n">1y</th><th class="n">3y CAGR</th><th class="n">5y CAGR</th><th class="n">Worst fall</th><th class="n">Value</th><th>Signal</th></tr></thead><tbody>${r.funds.map(f=>{const a=f.analysis||{}; const R=a.returns||{}; return `<tr><td class="small">${esc(f.name)}${f.error?`<div class="down tiny">${esc(f.error)}</div>`:""}</td><td class="n ${cls(R["1y"])}">${pct(R["1y"])}</td><td class="n">${pct(R["3y"])}</td><td class="n">${pct(R["5y"])}</td><td class="n down">${pct(a.max_drawdown_pct)}</td><td class="n">${f.value?inr(f.value,0):"—"}${f.invested&&f.value?`<div class="tiny ${cls(f.value-f.invested)}">${pct((f.value-f.invested)/f.invested*100)}</div>`:""}</td><td><span class="status ${a.signal==="Review"?"wait":"neutral"}">${esc(a.signal||"—")}</span><div class="tiny muted">${(a.why||[]).map(esc).join(" · ")}</div>${srcLine(a.source)}</td></tr>`}).join("")}</tbody></table></div>`:'<div class="empty">No funds added yet. Search above and press "+ My funds" (needs portfolio edits allowed).</div>',"Reading NAVs");
+};
+function mfCard(a){ const R=a.returns;
+  return `<div class="card"><h2>${esc(a.name)}</h2><p class="hint">${esc(a.house)} · ${esc(a.category)} · ${esc(a.plan)} plan · NAV ${inr(a.nav,4)} on ${esc(a.nav_date)}</p>
+  <div class="tiles">${Object.entries(R).map(([k,v])=>`<div class="tile"><div class="k">${k}${["3y","5y","10y"].includes(k)?" CAGR":""}</div><div class="v ${cls(v)}">${pct(v)}</div></div>`).join("")}</div>
+  <dl class="kv"><dt>Worst fall</dt><dd>${pct(a.max_drawdown_pct)} (bottom ${esc(a.max_drawdown_date)})</dd><dt>1-year holds that lost money</dt><dd>${a.pct_1y_windows_negative??"—"}% of all 1-year windows since ${esc(a.since)}</dd><dt>Signal</dt><dd><b>${esc(a.signal)}</b> · ${(a.why||[]).map(esc).join(" · ")}</dd></dl><div class="chart" id="mf-ch"></div>${srcLine(a.source)}</div>`;
+}
+
+/* ---------------- Time Machine */
+V.sim=el=>{
+  const o=S.simOpts||(S.simOpts={mode:"hold",period:"1y",amount:100000,since:"5y",sip:0,sym:S.state.watchlist[0]||"RELIANCE"});
+  if(S.simSym){ o.sym=S.simSym; S.simSym=null; S.cache.sim=""; }
+  const per=[["1m","1 month"],["3m","3 months"],["6m","6 months"],["1y","1 year"],["3y","3 years"],["5y","5 years"]];
+  const since=[["1y","1 year ago"],["3y","3 years ago"],["5y","5 years ago"],["10y","10 years ago"],["max","as far back as possible"]];
+  el.innerHTML=`<div class="card"><div class="seg" id="t-m"><button data-v="hold">Long term: what if I had bought?</button><button data-v="day">Day trade replay</button></div>
+  <div class="row" style="margin-top:12px"><label class="f">Stock (NSE or BSE)${symBox("t-s",o.sym)}</label>
+  ${o.mode==="hold"?`<label class="f">I invest ₹<input type="number" id="t-a" value="${o.amount}" style="width:130px"></label><label class="f">Bought<select id="t-since">${since.map(([k,l])=>`<option value="${k}" ${o.since===k?"selected":""}>${l}</option>`).join("")}</select></label><label class="f">+ monthly SIP ₹ <span class="tiny muted">(optional)</span><input type="number" id="t-sip" value="${o.sip||""}" placeholder="0" style="width:110px"></label>`
+  :`<label class="f">Buy at ₹ <span class="tiny muted">(empty = latest)</span><input type="number" id="t-e" class="sm" step="any"></label><label class="f">at (IST)<input type="time" id="t-et" value="09:45"></label><label class="f">Stop loss %<input type="number" id="t-sp" class="sm" value="1" step="0.1"></label><label class="f">Target<select id="t-r"><option value="1">1× the risk</option><option value="1.5">1.5×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>`}
+  <button class="btn primary" id="t-go">Show me</button></div>
+  ${o.mode==="hold"?`<div class="row" style="margin-top:10px;align-items:center"><span class="small muted">Odds for holding</span><div class="seg" id="t-p">${per.map(([k,l])=>`<button data-v="${k}">${l}</button>`).join("")}</div></div>`:""}
+  <p class="tiny muted" style="margin-bottom:0">${o.mode==="hold"?"Real daily prices back to listing (up to 20 years, dividends and splits included), your money against the Nifty 50 and the Sensex, every year's return, the worst fall, and how often each holding period made money.":"Replays the rest of the day from this stock's own 5-minute moves over the last 60 sessions (Yahoo, ~15 min delayed): how often the target was hit before the stop."}</p></div><div id="t-out">${S.cache.sim||""}</div>`;
+  $$("#t-m button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===o.mode); b.onclick=()=>{ o.mode=b.dataset.v; o.sym=$("#t-s").value; S.cache.sim=""; V.sim(el); }; });
+  $$("#t-p button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===o.period); b.onclick=()=>{ o.period=b.dataset.v; $$("#t-p button").forEach(x=>x.classList.toggle("on",x===b)); if(S._tm) drawOdds(S._tm); }; });
+  const run=()=>{ o.sym=$("#t-s").value.trim(); if(!o.sym) return; let body;
+    if(o.mode==="hold"){ o.amount=+$("#t-a").value||100000; o.since=$("#t-since").value; o.sip=+$("#t-sip").value||0; body={mode:"hold",symbol:o.sym,amount:o.amount,since:o.since,sip:o.sip,period:o.period}; }
+    else body={mode:"day",symbol:o.sym,entry:$("#t-e").value,entry_time:$("#t-et").value,stop_pct:$("#t-sp").value,target_r:$("#t-r").value};
+    jobInto("timemachine",body,"#t-out","sim",r=>{ if(o.mode==="hold"){ S._tm=r; return tmHTML(r); } S._tm=null; return dayHTML(r); },"Replaying "+o.sym.toUpperCase(),drawTM); };
+  wireSymBox("t-s",run); $("#t-go").onclick=run;
+  if(S.cache.sim) drawTM(); else if(o.sym) run();
+};
+function drawTM(){ const r=S._tm; if(!r||!has("#tm-ch")) return;
+  const C=r.chart, ser=[{name:esc(r.symbol)+" (your ₹)",values:C.series.value,color:"var(--s1)",width:2.5}];
+  if(C.series["Nifty 50"]) ser.push({name:"Nifty 50",values:C.series["Nifty 50"],color:"var(--s2)"});
+  if(C.series["Sensex"]) ser.push({name:"Sensex",values:C.series["Sensex"],color:"var(--s3)",dash:"5 4"});
+  const logScale=S.tmLog??((Math.max(...C.series.value)/Math.min(...C.series.value))>6);
+  lineChart($("#tm-ch"),{dates:C.dates,series:ser,fmt:v=>big(v),log:logScale,height:320});
+  lineChart($("#tm-life"),{dates:r.life.dates,series:[{name:"Share price",values:r.life.price,color:"var(--s1)"}],fmt:v=>inr(v,v<100?2:0),height:220,log:(Math.max(...r.life.price)/Math.min(...r.life.price))>8});
+  if(r.fan) fanChart($("#tm-fan"),r.fan);
+  drawOdds(r);
+  if(has("#tm-log")) $("#tm-log").onclick=()=>{ S.tmLog=!logScale; drawTM(); };
+}
+function drawOdds(r){ if(!has("#tm-odds")) return; const sel=r.odds.find(x=>x.key===S.simOpts.period)||r.odds[r.odds.length-1];
+  $("#tm-odds").innerHTML=`<div class="tw"><table><thead><tr><th>If you held for</th><th>Made money</th><th class="n">Usual result</th><th class="n">Bad (1 in 10)</th><th class="n">Good (1 in 10)</th><th class="n">Worst ever</th><th class="n">Beat Nifty</th></tr></thead><tbody>${r.odds.map(x=>`<tr ${x.key===sel?.key?'style="background:var(--accent-soft)"':""}><td><b>${esc(x.label)}</b> <span class="tiny muted">${x.windows.toLocaleString("en-IN")} tries</span></td><td><div class="row" style="gap:8px;align-items:center;flex-wrap:nowrap"><div class="bar" style="width:90px;flex:none"><i style="width:${x.won_pct}%;background:${x.won_pct>=60?"var(--good)":x.won_pct>=45?"var(--warn)":"var(--bad)"}"></i></div><span class="num">${x.won_pct}%</span></div></td><td class="n ${cls(x.median)}">${pct(x.median)}</td><td class="n ${cls(x.p10)}">${pct(x.p10)}</td><td class="n ${cls(x.p90)}">${pct(x.p90)}</td><td class="n down">${pct(x.worst)}</td><td class="n">${x.beat_pct==null?"—":x.beat_pct+"%"}</td></tr>`).join("")}</tbody></table></div>`; }
+function tmHTML(r){ const L=r.lump, v=r.vs||[], dd=r.drawdown, dw=r.drawdown_window, amt=inr(r.amount,0), yrs=r.years_held;
+  const best=v.length?Math.max(...v.map(x=>x.value)):null;
+  const tile=(k,val,d,c="")=>`<div class="tile"><div class="k">${k}</div><div class="v ${c}">${val}</div><div class="d">${d}</div></div>`;
+  const yrsTxt=yrs>=1?yrs.toFixed(1)+" years":Math.round(yrs*12)+" months";
+  const cal=r.calendar||[], mx=Math.max(1,...cal.map(c=>Math.abs(c.ret)));
+  const per=r.periods||[];
+  return `${(r.notes||[]).map(n=>box("info",esc(n))).join("")}
+  <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="font-size:19px">${amt} in ${esc(r.name||r.symbol)} on ${esc(fmtD(r.start))}</h2><div class="small muted">${esc(r.symbol)} ${exChips([r.exchange])} · bought at ${inr(r.start_price)} · today ${inr(r.price)} (${esc(fmtD(r.as_of))})</div></div>
+  <div style="text-align:right"><div class="small muted">is worth today</div><div style="font-size:30px;font-weight:700" class="${cls(L.ret)}">${inr(L.value_with_dividends,0)}</div><div class="${cls(L.ret)}">${pct(L.ret)} in ${yrsTxt}${L.cagr!=null?` · ${pct(L.cagr)} a year`:""}</div></div></div>
+  <div class="tiles" style="margin-top:14px">${tile("Price gain only",inr(L.value_price_only,0),"without dividends")}
+  ${v.map(x=>tile("Same "+amt+" in the "+esc(x.name),inr(x.value,0),`${pct(x.ret)}${x.cagr!=null?" · "+pct(x.cagr)+" a year":""}`,x.value>L.value_with_dividends?"up":"")).join("")}
+  ${tile("Worst fall while holding",pct(dw.max_dd_pct),dw.trough?`${esc(fmtD(dw.peak))} → ${esc(fmtD(dw.trough))}${dw.recovered?", recovered "+esc(fmtD(dw.recovered)):", not yet recovered"}`:"none","down")}
+  ${r.sip?tile("SIP of "+inr(r.sip.monthly,0)+"/month",inr(r.sip.value,0),`${inr(r.sip.invested,0)} put in over ${r.sip.months} months${r.sip.xirr!=null?" · XIRR "+pct(r.sip.xirr):""}`,cls(r.sip.value-r.sip.invested)):""}</div>
+  <p class="small" style="margin:4px 0 10px">${best!=null?(L.value_with_dividends>=best?`<b class="up">${esc(r.symbol)} beat the index${v.length>1?"es":""}</b> over this stretch.`:`<b class="down">An index fund would have done better</b> over this stretch.`):""} The chart shows what your ${amt} was worth on each day.</p>
+  <div class="chart" id="tm-ch"></div><div class="row" style="justify-content:flex-end"><button class="btn sm ghost" id="tm-log">Switch log / normal scale</button></div>
+  ${srcLine(r.source,...(r.bench_sources||[]))}</div>
+  <div class="grid g2"><div class="card"><h2>Returns over every period</h2><p class="hint">Point to point, including dividends. "a year" = compound annual growth (CAGR).</p><div class="tw"><table><thead><tr><th>Period</th><th class="n">${esc(r.symbol)}</th><th class="n">a year</th><th class="n">Nifty 50</th><th class="n">Sensex</th></tr></thead><tbody>${per.map(p=>`<tr><td>${esc(p.period)} <span class="tiny muted">since ${esc(fmtD(p.from))}</span></td><td class="n ${cls(p.ret)}"><b>${pct(p.ret)}</b></td><td class="n">${p.cagr!=null?pct(p.cagr):"—"}</td><td class="n ${cls(p["Nifty 50"])}">${pct(p["Nifty 50"])}</td><td class="n ${cls(p.Sensex)}">${pct(p.Sensex)}</td></tr>`).join("")}</tbody></table></div></div>
+  <div class="card"><h2>Year by year</h2><p class="hint">Calendar-year return vs the Nifty 50 (◆). First and current years are partial.</p><div class="yrs">${cal.slice().reverse().map(c=>{ const w=Math.abs(c.ret)/mx*50; const nf=c["Nifty 50"]; return `<div class="yr"><span class="y">${esc(c.year)}${c.partial?"*":""}</span><div class="yb"><div class="mid"></div><i style="${c.ret>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`};background:${c.ret>=0?"var(--good)":"var(--bad)"}"></i>${nf!=null?`<b title="Nifty 50 ${pct(nf)}" style="left:calc(${50+Math.max(-50,Math.min(50,nf/mx*50))}% - 4px)">◆</b>`:""}</div><span class="v ${cls(c.ret)}">${pct(c.ret)}</span><span class="nv muted">${nf!=null?"Nifty "+pct(nf,0):""}</span></div>`; }).join("")}</div></div></div>
+  <div class="card"><h2>How often did holding pay off? <span class="status ${(r.odds.find(x=>x.key===r.hold_key)||{}).won_pct>=60?"ok":"wait"}" style="font-size:13px;margin-left:6px">${esc(r.verdict)}</span></h2><p class="hint">Every real holding period in the stock's history, started on every trading day since ${esc(fmtD(r.first_date))}. Pick a period above to highlight it.</p><div id="tm-odds"></div></div>
+  <div class="grid g2"><div class="card"><h2>Whole life of the share price</h2><p class="hint">All-time worst fall: ${pct(dd.max_dd_pct)} (${esc(fmtD(dd.peak))} → ${esc(fmtD(dd.trough))}${dd.recovered?", back by "+esc(fmtD(dd.recovered)):", not recovered yet"}). Today ${pct(dd.now_from_high_pct)} from its all-time high.</p><div class="chart" id="tm-life"></div></div>
+  <div class="card"><h2>From here: the next ${esc(r.hold_label)}</h2>${r.fan?`<p class="hint">${r.fan.paths.toLocaleString("en-IN")} replays of this stock's own last ${Math.round(r.fan.lookback_days/252)} years of daily moves. Ended higher ${r.fan.p_gain}% of the time; up 20%+ in ${r.fan.p_up20}%, down 20%+ in ${r.fan.p_down20}%. Typical dip along the way ${pct(r.fan.median_worst_dip_pct)}.</p><div class="chart" id="tm-fan"></div>`:`<div class="empty">${esc(r.fan_error||"Not enough history")}</div>`}</div></div>
+  ${r.dividends.count?`<div class="card"><h2>Dividends</h2><p class="hint">Last 12 months ${inr(r.dividends.last_12m_per_share)} a share (${r.dividends.yield_pct}% yield at today's price). Already included in the returns above.</p><div class="row small">${r.dividends.recent.map(x=>`<span class="chip">${esc(fmtD(x.d))}: ${inr(x.amount)}</span>`).join("")}</div></div>`:""}
+  <p class="tiny muted">The past does not promise the future. This shows how the stock has behaved, not what it will do.</p>`; }
+const fmtD=d=>{ try{ return new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}); }catch(e){ return d||""; } };
+
+/* ---------------- All stocks (live NSE + BSE list) */
+V.all=el=>{ const o=S.allOpts||(S.allOpts={where:"all",q:"",offset:0});
+  el.innerHTML=`<div class="card"><h2>Every stock on NSE and BSE</h2><p class="hint">The live master list Zerodha Kite publishes every morning for both exchanges, matched with NSE's own lists. Many small companies trade only on BSE, some only on NSE: every page of this dashboard now works with either.</p><div id="u-st" class="tiles"></div>
+  <div class="row"><div class="seg" id="u-w"><button data-v="all">All</button><button data-v="both">On both</button><button data-v="nse_only">NSE only</button><button data-v="bse_only">BSE only</button></div><label class="f grow">Filter by name, symbol or BSE code<input type="text" id="u-q" value="${esc(o.q)}"></label><button class="btn primary" id="u-go">Show</button></div></div><div id="u-out">${S.cache.all||""}</div>`;
+  $$("#u-w button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===o.where); b.onclick=()=>{ o.where=b.dataset.v; o.offset=0; $$("#u-w button").forEach(x=>x.classList.toggle("on",x===b)); load(); }; });
+  const load=()=>{ o.q=$("#u-q").value.trim(); jobInto("universe",{where:o.where,q:o.q,offset:o.offset,limit:50,prices:true},"#u-out","all",uHTML,"Loading the NSE + BSE lists",wireU); };
+  $("#u-go").onclick=()=>{ o.offset=0; load(); }; $("#u-q").onkeydown=e=>{ if(e.key==="Enter"){ o.offset=0; load(); } };
+  if(S.cache.all) wireU(); else load(); };
+function uHTML(r){ const s=r.stats; S._ust=s;
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h2>${r.total.toLocaleString("en-IN")} stocks · showing ${r.offset+1}–${r.offset+r.rows.length}</h2><div class="row"><button class="btn sm" data-pg="-1" ${r.offset?"":"disabled"}>‹ Prev</button><button class="btn sm" data-pg="1" ${r.offset+r.rows.length<r.total?"":"disabled"}>Next ›</button></div></div>
+  <div class="tw"><table><thead><tr><th>Stock</th><th>Company</th><th>Trades on</th><th class="hide-m">BSE code</th><th class="n">Price</th><th class="n">Today</th><th></th></tr></thead><tbody>${r.rows.map(x=>`<tr><td class="sym"><a href="#" data-sym="${esc(x.key)}">${esc(x.key)}</a></td><td class="small">${esc(x.name||"")}${x.series&&x.series!=="EQ"?` <span class="tiny muted">series ${esc(x.series)}</span>`:""}</td><td>${exChips(x.exchanges)}</td><td class="mono hide-m">${esc(x.bse_code||"")}</td><td class="n">${inr(x.price)}</td><td class="n ${cls(x.change_pct)}">${pct(x.change_pct,2)}</td><td class="n acts"><button class="btn sm ghost" data-go-sim="${esc(x.key)}">Time Machine</button></td></tr>`).join("")}</tbody></table></div>
+  ${srcLine(s.sources)}${s.errors?.length?box("warn",esc(s.errors.join(" · "))):""}</div>`; }
+function wireU(){ const s=S._ust; if(s&&has("#u-st")) $("#u-st").innerHTML=[["On NSE",s.nse],["On BSE",s.bse],["On both",s.both],["NSE only",s.nse_only],["BSE only",s.bse_only]].map(([k,v])=>`<div class="tile"><div class="k">${k}</div><div class="v">${(v||0).toLocaleString("en-IN")}</div></div>`).join("")+`<div class="tile"><div class="k">List date</div><div class="d" style="margin-top:6px">${esc(s.fetched_at||"")}<br><span class="tiny muted">ETFs and funds (${s.etfs}) left out</span></div></div>`;
+  wireSym(); wireStock(); $$("[data-pg]").forEach(b=>b.onclick=()=>{ S.allOpts.offset=Math.max(0,S.allOpts.offset+50*+b.dataset.pg); S.cache.all=""; V.all($("#page")); }); }
+
+function dayHTML(r){ const m=r.mc,h=r.history,p=r.plan; S._hb=null;
+  const say=m.p_target>m.p_stop?`More often the target (${m.p_target}%) than the stop (${m.p_stop}%).`:`More often the stop (${m.p_stop}%) than the target (${m.p_target}%).`;
+  return `<div class="card"><h2>${esc(r.symbol)}: buy ${inr(p.entry)} at ${esc(r.entry_time)} · stop ${inr(p.stop)} · target ${inr(p.target)}</h2><p style="font-size:16px;margin:4px 0"><b>${esc(r.verdict)}</b> ${say}</p><div class="oddsbar" style="margin:10px 0"><div style="flex:${m.p_target};background:var(--good)">${m.p_target}% target</div><div style="flex:${m.p_neither};background:var(--line-2);color:var(--text)">${m.p_neither}% neither</div><div style="flex:${m.p_stop};background:var(--bad)">${m.p_stop}% stop</div></div>
+  <dl class="kv"><dt>On real past days</dt><dd>${h.target} of ${h.sessions} days hit the target, ${h.stop} hit the stop, ${h.neither} ended in between at square-off</dd><dt>Price at square-off</dt><dd>usually ${inr(m.median_close)} (8 in 10 days between ${inr(m.close_p10)} and ${inr(m.close_p90)})</dd><dt>Average result</dt><dd class="${cls(m.avg_R)}">${m.avg_R>0?"+":""}${m.avg_R}× your risk per trade</dd></dl>${srcLine(r.source)}</div>`; }
+
+/* ---------------- Big players */
+V.players=el=>{
+  const pre=S.plSym??"";
+  el.innerHTML=`<div class="card"><div class="row"><label class="f">Stock (leave empty for the whole market)${symBox("b-s",pre,"e.g. RELIANCE")}</label><label class="f">Deals over<select id="b-d"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label><button class="btn primary" id="b-go" data-busy="Reading NSE & Screener">Show</button>${pre?'<button class="btn ghost" id="b-clr">Whole market</button>':""}</div></div><div id="b-out">${S.cache.pl||""}</div>`;
+  const run=(quiet)=>{ S.plSym=$("#b-s").value.trim().toUpperCase(); 
+    jobInto("players",{symbol:S.plSym||null,days:$("#b-d").value},"#b-out","pl",r=>r.symbol?plStockHTML(r):plHTML(r),S.plSym?"Reading NSE & Screener for "+S.plSym:"Loading today's FII/DII and big deals",wireSym); };
+  $("#b-go").onclick=()=>run(); wireSymBox("b-s",()=>run());
+  if(has("#b-clr")) $("#b-clr").onclick=()=>{ S.plSym=""; S.cache.pl=""; V.players(el); };
+  if(!S.cache.pl) run(true); else wireSym();
+};
+const ppt=v=>v==null?"—":(v>0?"+":"")+v.toFixed(2)+" pts";
+function plStockHTML(r){ const D=r.deals?.rows||[], sm=r.deals_summary||{}, C=r.changes||[];
+  const say=c=>{ if(c.qoq==null) return ""; const a=Math.abs(c.qoq); const verb=a<0.05?"held steady":c.qoq>0?"<b class='up'>bought more</b>":"<b class='down'>sold some</b>"; return `<li><b>${esc(c.who)}</b> ${verb} — now own <b>${c.now}%</b> (${ppt(c.qoq)} vs ${esc(c.last)}, ${ppt(c.yoy)} vs ${esc(c.since)})</li>`; };
+  return `${(r.notes||[]).map(n=>box("info",esc(n))).join("")}
+  <div class="card"><h2>${esc(r.name||r.symbol)} · who owns it, in plain words</h2>${C.length?`<ul style="margin:6px 0 0 18px;line-height:1.9">${C.map(say).join("")}</ul><p class="tiny muted">"pts" = percentage points of the company's shares. Latest quarter: ${esc(C[0].quarter)}. Rising FII/DII holding often means big funds are building a position; falling promoter holding is worth checking for pledges or sales.</p>`:'<div class="empty">No shareholding data.</div>'}
+  ${r.shareholding?.length?`<details style="margin-top:8px"><summary class="small">Quarter-by-quarter table</summary><table><thead><tr><th>Quarter</th><th class="n">Promoter</th><th class="n">FII</th><th class="n">DII</th><th class="n">Public</th></tr></thead><tbody>${r.shareholding.slice().reverse().map(x=>`<tr><td>${esc(x.quarter)}</td><td class="n">${x.promoters??"—"}</td><td class="n">${x.fii??"—"}</td><td class="n">${x.dii??"—"}</td><td class="n">${x.public??"—"}</td></tr>`).join("")}</tbody></table></details>`:""}${srcLine(r.shareholding_source)}</div>
+  <div class="card"><h2>Big trades in ${esc(r.symbol)} · last ${r.deals?.days} days</h2>${D.length?`<p class="hint">${sm.count} bulk/block deals · big buyers ${big(sm.buy_value)} · big sellers ${big(sm.sell_value)}</p>${dealTable(D)}`:`<div class="empty">No bulk or block deals in ${esc(r.symbol)} in the last ${r.deals?.days} days. (NSE only reports a deal when one client trades over 0.5% of the company's shares in a day, or ₹10 Cr+ in the block window — large companies rarely have them.)</div>`}${srcLine(r.deals?.source)}</div>
+  <div class="row small" style="gap:14px">${Object.entries(r.links||{}).filter(([k,v])=>v).map(([k,v])=>`<a href="${esc(safeUrl(v))}" target="_blank" rel="noopener noreferrer">${esc(k)} ↗</a>`).join("")}</div>
+  ${r.errors?.length?box("warn",esc(r.errors.join(" · "))):""}`; }
+function dealTable(rows){ return rows.length?`<div class="tw"><table><thead><tr><th>Date</th><th>Stock</th><th>Type</th><th>Buyer / seller</th><th>Side</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Value</th></tr></thead><tbody>${rows.slice(0,150).map(d=>`<tr ${d.mine?'style="background:var(--accent-soft)"':""}><td class="small">${esc(d.date)}</td><td class="sym"><a href="#" data-sym="${esc(d.symbol)}">${esc(d.symbol)}</a>${d.mine?' <span class="chip">yours</span>':""}</td><td class="small">${esc(d.kind)}</td><td class="small">${esc(d.client)}</td><td class="${d.side==="BUY"?"up":"down"}">${esc(d.side)}</td><td class="n">${n0(d.qty)}</td><td class="n">${inr(d.price)}</td><td class="n">${big(d.qty*d.price)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">None.</div>'; }
+function plHTML(r){ const fd=r.fiidii?.rows||[];
+  const big1=(r.today?.rows||[]).filter(d=>d.qty*d.price>=5e7).sort((a,b)=>b.qty*b.price-a.qty*a.price);
+  return `<div class="card"><h2>FII / DII today</h2>${fd.map(x=>`<div class="row" style="justify-content:space-between;margin:6px 0"><b>${esc(x.category)}</b><span class="${cls(x.net_cr)}">${x.net_cr>0?"bought":"sold"} ${cr(Math.abs(x.net_cr))} more than they ${x.net_cr>0?"sold":"bought"}</span></div>`).join("")}<p class="tiny muted">Type a stock above to see who owns it and who traded it in size.</p>${srcLine(r.fiidii?.source)}</div>
+  <div class="card"><h2>Today's big deals (₹5 Cr+) · ${esc(r.today?.as_of||"")}</h2><p class="hint">Bulk deal: one client trades over 0.5% of a company's shares in a day. Block deal: a single large trade (₹10 Cr+) in the block window. Your stocks are highlighted.</p>${dealTable(big1)}${srcLine(r.today?.source)}${r.today_error?box("warn",esc(r.today_error)):""}</div>
+  <div class="card"><h2>Bulk deals history</h2>${dealTable(r.history?.rows||[])}${srcLine(r.history?.source)}${r.history_error?box("warn",esc(r.history_error)):""}</div>`; }
+
+/* ---------------- IPO */
+V.ipo=el=>{ el.innerHTML=`<div id="ipo-out">${S.cache.ipo||""}</div>`;
+  if(!S.cache.ipo) jobInto("ipo",{},"#ipo-out","ipo",ipoHTML,"Loading NSE IPOs",wireSym); else wireSym(); };
+function ipoHTML(r){ const O=r.open_upcoming||[];
+  return `<div class="card"><h2>Open & upcoming</h2>${O.length?`<table><thead><tr><th>Company</th><th>Status</th><th>Type</th><th>Dates</th><th>Price</th><th>Subscribed</th></tr></thead><tbody>${O.map(x=>`<tr><td><b>${esc(x.company)}</b> <span class="muted">${esc(x.symbol)}</span></td><td><span class="status ${x.status==="open"?"ok":"neutral"}">${esc(x.status)}</span></td><td>${esc(x.type)}</td><td class="small">${esc(x.open)} → ${esc(x.close)}</td><td>${esc(x.price_range)}</td><td class="small">${(x.subscription||[]).map(s=>esc(s.category)+": "+(s.times??"—")+"x").join("<br>")||(x.subscribed_x?x.subscribed_x+"x":"—")}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No IPO is open or announced on NSE right now.</div>'}${srcLine(r.source)}</div>
+  <div class="card"><h2>Recent mainboard listings: how they did</h2><p class="hint">Today's price vs the issue price.</p><table><thead><tr><th>Company</th><th>Listed</th><th class="n">Issue ₹</th><th class="n">Now ₹</th><th class="n">vs issue</th></tr></thead><tbody>${(r.recent_mainboard||[]).map(x=>`<tr><td class="sym"><a href="#" data-sym="${esc(x.symbol)}">${esc(x.symbol)}</a> <span class="tiny muted">${esc(x.company)}</span></td><td class="small">${esc(x.listing_date)}</td><td class="n">${inr(x.issue_price)}</td><td class="n">${inr(x.price)}</td><td class="n ${cls(x.vs_issue_pct)}">${pct(x.vs_issue_pct)}</td></tr>`).join("")}</tbody></table>${srcLine(r.source)}</div>
+  <div class="card"><details><summary>All recent listings incl. SME (${(r.listed||[]).length})</summary><table><tbody>${(r.listed||[]).map(x=>`<tr><td>${esc(x.company)}</td><td>${esc(x.type)}</td><td>${esc(x.listing_date)}</td><td class="n">${inr(x.issue_price)}</td></tr>`).join("")}</tbody></table></details></div>`; }
+
+/* ---------------- News */
+V.news=el=>{ el.innerHTML=`<div class="card"><div class="row"><label class="f grow">Stocks (empty = watchlist + portfolio)<input type="text" id="n-s" style="text-transform:uppercase"></label><label class="f">Look back<select id="n-h"><option value="24">24 h</option><option value="48" selected>2 days</option><option value="168">7 days</option></select></label><button class="btn primary" id="n-go" data-busy="Reading news & NSE filings">Get news</button></div></div><div id="n-out">${S.cache.news||""}</div>`;
+  $("#n-go").onclick=()=>jobInto("news",{symbols:$("#n-s").value.toUpperCase().split(/[\s,;]+/).filter(Boolean),hours:$("#n-h").value},"#n-out","news",r=>`<div class="card"><h2>${r.items.length} items</h2>${r.items.map(newsRow).join("")||'<div class="empty">Nothing new.</div>'}<div class="src">Sources: Google News (India), NSE corporate announcements</div></div>${r.errors.length?box("warn",esc(r.errors.join(" · "))):""}`,"Reading news & NSE filings"); };
+
+/* ---------------- Day trade */
+V.day=el=>{ const c=S.state.config;
+  el.innerHTML=`<div class="card"><h2>1 · Opening-range breakouts</h2><p class="hint">After ${esc(c.no_entries_before)} IST. A stock "triggers" when a 5-minute bar <b>closes</b> above the high of its first 15 minutes (09:15–09:30). Yahoo 5-minute bars, about 15 minutes delayed.</p><div class="row"><label class="f grow">Symbols (empty = watchlist)<input type="text" id="o-s" style="text-transform:uppercase"></label><label class="f">Range<select id="o-m"><option value="15">15 min</option><option value="30">30 min</option></select></label><button class="btn primary" id="o-go" data-busy="Reading 5-minute bars">Scan</button></div><div id="o-out">${S.cache.orb||""}</div></div>
+  <div class="card"><h2>2 · Plan, size and risk-check</h2><div class="row"><label class="f">Symbol<input type="text" id="dp-s" style="text-transform:uppercase;width:140px"></label><label class="f">Entry ₹<input type="number" id="dp-e" class="sm" step="any"></label><label class="f">Stop<select id="dp-r"><option value="pct">% below entry</option><option value="price">Price</option><option value="or_low">Range low</option><option value="or_mid">Range middle</option></select></label><label class="f">Stop value<input type="number" id="dp-v" class="sm" value="1" step="any"></label><label class="f">Target<select id="dp-t"><option>1.5</option><option selected>2</option><option>3</option></select></label><label class="f">Product<select id="dp-p"><option>MIS</option><option>CNC</option></select></label><button class="btn primary" id="dp-go" data-busy="Checking">Plan</button></div><input type="hidden" id="dp-orl"><input type="hidden" id="dp-orm"><div id="dp-out"></div></div>
+  <div class="card"><h2>3 · Today's log</h2><p class="hint">After you place a trade in Kite yourself, log it here so the daily loss and trade-count limits count it.</p><div id="dl"></div></div>`;
+  const drawLog=t=>$("#dl").innerHTML=t.length?`<table><tbody>${t.map(x=>`<tr><td>${esc(x.time)}</td><td class="sym">${esc(x.symbol)}</td><td class="n">${n0(x.qty)} @ ${inr(x.entry)}</td><td class="n">max loss ${inr(x.max_loss,0)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">No trades logged today.</div>';
+  api("daytrade_log",{}).then(r=>drawLog(r.today)).catch(()=>{});
+  const orbWire=()=>$$("[data-pl]").forEach(b=>b.onclick=()=>{ $("#dp-s").value=b.dataset.pl; $("#dp-e").value=(+b.dataset.e).toFixed(2); $("#dp-orl").value=b.dataset.l; $("#dp-orm").value=b.dataset.m; $("#dp-s").scrollIntoView({behavior:"smooth"}); });
+  if(S.cache.orb) orbWire();
+  $("#o-go").onclick=()=>jobInto("orb",{symbols:$("#o-s").value.toUpperCase().split(/[\s,;]+/).filter(Boolean),minutes:$("#o-m").value},"#o-out","orb",r=>`<div class="tw" style="margin-top:10px"><table><thead><tr><th>Stock</th><th>Status</th><th class="n">Range</th><th class="n">Last</th><th>Session</th><th></th></tr></thead><tbody>${r.rows.map(x=>`<tr><td class="sym">${esc(x.symbol)}</td><td>${x.triggered?`<span class="status ok">triggered ${esc(x.trigger_time)} @ ${inr(x.trigger_price)}</span>`:`<span class="status neutral">waiting · ${pct((x.or_high/x.last-1)*100,2,false)} to go</span>`}</td><td class="n">${inr(x.or_low)} – ${inr(x.or_high)}</td><td class="n">${inr(x.last)} <span class="tiny muted">${esc(x.last_time)}</span></td><td class="small">${esc(x.session)}</td><td><button class="btn sm" data-pl="${esc(x.symbol)}" data-e="${x.trigger_price||x.or_high}" data-l="${x.or_low}" data-m="${x.or_mid}">Plan</button></td></tr>`).join("")}</tbody></table></div>${r.errors.length?`<div class="tiny muted">${esc(r.errors.join(" · "))}</div>`:""}<div class="src">Source: Yahoo Finance 5-minute bars (delayed)</div>`,"Reading 5-minute bars",orbWire);
+  $("#dp-go").onclick=e=>busy(e.currentTarget,async()=>{ let r; try{ r=await api("daytrade_plan",{symbol:$("#dp-s").value,entry:$("#dp-e").value,stop_rule:$("#dp-r").value,stop_value:$("#dp-v").value,or_low:$("#dp-orl").value,or_mid:$("#dp-orm").value,target_r:$("#dp-t").value,product:$("#dp-p").value}); }catch(err){ $("#dp-out").innerHTML=errBox(err); return; }
+    const p=r.plan,z=r.sized,k=r.risk;
+    $("#dp-out").innerHTML=`<div class="grid g2" style="margin-top:12px"><div><dl class="kv"><dt>Entry / stop / target</dt><dd>${inr(p.entry)} / ${inr(p.stop)} / ${inr(p.target)} (${p.target_r}R)</dd><dt>Quantity</dt><dd><b>${z.qty}</b> shares (${inr(z.value,0)}), decided by <b>${esc(z.decided_by)}</b></dd><dt>Loss at stop</dt><dd class="down">${inr(z.max_loss)} incl. charges</dd><dt>Gain at target</dt><dd class="up">${inr(z.gain_at_target)} after ${inr(z.charges_round_trip)} charges</dd></dl></div>
+    <div><span class="status ${k.pass?"ok":"no"}" style="font-size:15px">${k.pass?"PASS":"BLOCK"}</span>${k.checks.map(c=>`<div class="rule"><b class="${c.ok?"up":"down"}">${c.ok?"✓":"✗"}</b><span><b>${esc(c.rule)}</b> · ${esc(c.detail)}</span></div>`).join("")}</div></div>
+    ${k.pass?`<div class="ticket" style="margin-top:12px"><b>Order ticket to enter in Kite yourself</b><pre class="mono" style="white-space:pre-wrap">${esc(JSON.stringify(r.ticket,null,2))}</pre><div class="tiny muted">${esc(r.note)}</div><button class="btn sm" id="dp-log">I placed this in Kite: log it</button></div>`:""}${srcLine(r.quote?.source)}`;
+    if(has("#dp-log")) $("#dp-log").onclick=()=>api("daytrade_log",{action:"add",symbol:p.symbol,qty:z.qty,entry:p.entry,max_loss:z.max_loss}).then(x=>{ drawLog(x.today); toast("Logged"); }); }).catch(()=>{});
+};
+
+/* ---------------- Settings */
+V.settings=el=>{ const c=S.state.config;
+  const f=(k,l,t="number",x="")=>`<label class="f">${l}<input type="${t}" data-k="${k}" value="${esc(c[k])}" ${x}></label>`;
+  el.innerHTML=`<div class="card lock"><h2>Portfolio lock</h2><p class="hint">Off by default. While locked, nothing can overwrite your saved holdings or fund list, including imports from Kite. Each change is written to <span class="mono">trader/state/audit.log</span>. This never affects your Zerodha account: the dashboard has no order or holdings-changing calls at all.</p><label class="toggle"><input type="checkbox" id="lk" ${c.portfolio_edits_allowed?"checked":""}> Allow portfolio edits on this computer</label></div>
+  <div class="card"><h2>Money & limits (₹)</h2><div class="grid g4">${f("budget","Budget")}${f("cash_buffer_pct","Cash buffer %")}${f("max_position_pct","Max one stock %")}${f("max_order_value","Max order value")}${f("max_loss_per_trade","Max loss a trade")}${f("max_daily_loss","Max loss a day")}${f("max_trades_per_day","Trades a day")}${f("min_reward_risk","Min reward:risk","number",'step="0.1"')}${f("no_entries_before","No entries before","time")}${f("no_entries_after","No entries after","time")}${f("flat_by","Square off by","time")}</div>
+  <label class="toggle" style="margin-top:10px"><input type="checkbox" id="lev" ${c.allow_leverage?"checked":""}> Let sizing use MIS 5× leverage (off = only your own cash)</label><div class="row" style="margin-top:12px"><button class="btn primary" id="sv" data-busy="Saving">Save limits</button></div></div>
+  <div class="card"><h2>Zerodha Kite (read-only)</h2><p class="hint">Uses Kite's official MCP server through <span class="mono">npx mcp-remote</span>, sharing the Kite login you already made in Claude Desktop. Allowed calls: holdings, positions, margins, profile, quotes, OHLC, search, historical candles (if your login allows), Coin MF holdings. Blocked in code: orders, GTT, alerts, logout.</p><p class="small">How it is used: one live connection; every quote request (NSE and BSE together) is a single batched call of up to 500 stocks; quotes are cached 15 s; after an error Kite is skipped for 5 minutes so pages never hang. The public Kite instrument lists give the full NSE + BSE stock list every morning.${S.state.kite_paused?`<br><b>Kite is paused right now:</b> ${esc(S.state.kite_paused)}`:""}</p><label class="toggle"><input type="checkbox" id="uk" ${c.use_kite?"checked":""}> Use Kite for live quotes (NSE and BSE) and BSE indices</label><div class="row" style="margin-top:10px"><button class="btn" id="ks" data-busy="Connecting (first time ~30 s)">Check Kite connection</button></div><div id="ko"></div></div>
+  <div class="card"><h2>Other apps you use</h2><p class="small">Tickertape, INDmoney, Paytm Money, Univest and Powerup don't offer a public data connection for personal use, so the dashboard links to them instead (each stock page has a Tickertape link). To track funds you hold there, add the same scheme on <b>Mutual Funds</b> with your units.</p></div>
+  <div class="card"><h2>Status</h2><dl class="kv"><dt>Claude (Bull vs Bear)</dt><dd>${S.state.claude?"available":"not found"}</dd><dt>Node / npx (Kite)</dt><dd>${S.state.kite_available?"available":"not found"}</dd><dt>Data folder</dt><dd class="mono">${esc(S.state.data_dir)}</dd></dl></div>`;
+  $("#lk").onchange=async e=>{ if(e.target.checked && !confirm("Allow changes to the holdings saved on this computer? (Your broker account is never touched.)")){ e.target.checked=false; return; } const r=await api("config",{fields:{portfolio_edits_allowed:e.target.checked}}); S.state.config=r.config; toast(e.target.checked?"Portfolio edits allowed":"Portfolio locked"); renderNav(); render(); };
+  $("#uk").onchange=async e=>{ const r=await api("config",{fields:{use_kite:e.target.checked}}); S.state.config=r.config; };
+  $("#sv").onclick=e=>busy(e.currentTarget,async()=>{ const fields={allow_leverage:$("#lev").checked}; $$("[data-k]").forEach(i=>fields[i.dataset.k]=i.value); const r=await api("config",{fields}); S.state.config=r.config; toast("Saved"); }).catch(()=>{});
+  $("#ks").onclick=e=>busy(e.currentTarget,async()=>{ try{ const r=await api("kite_status"); $("#ko").innerHTML=box(r.authenticated?"ok":"warn",`Kite MCP session: <b>${esc(r.status)}</b>${r.kite_session_expired?" · Kite login expired today: holdings may still work via refresh; if not, open Claude Desktop and reconnect Kite.":""} · expires ${esc(r.expires_at||"")}`);}catch(err){ $("#ko").innerHTML=errBox(err);} }).catch(()=>{});
+};
+
+(async()=>{ try{ S.state=await api("state"); }catch(e){ document.body.innerHTML=`<div style="padding:40px;font:16px system-ui">The dashboard is not running. Double-click <b>Start (Mac)</b> again.</div>`; return; } renderNav(); render(); setInterval(()=>api("state").then(s=>{ S.state.clock=s.clock; if(has("header.top")) $("header.top").outerHTML=header(); }).catch(()=>{}),60000); })();
+</script>
+</body>
+</html>
